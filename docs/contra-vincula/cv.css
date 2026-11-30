@@ -406,6 +406,7 @@ html:lang(ko) .acta-facts dt, html:lang(ja) .acta-facts dt { letter-spacing: .1e
 
 .hero-platforms { justify-content: center; gap: 8px 16px; font-size: clamp(12px, 2.6vw, 14px); }
 .hero-platforms svg { width: 18px; height: 18px; }
-.hero-youtube { color: inherit; text-underline-offset: 4px; }
+.foot-youtube { display: inline-flex; align-items: center; gap: 8px; }
+.foot-youtube svg { width: 20px; height: 20px; flex: none; fill: #ff0033; }
 
 @media (max-width: 700px) { .post { --glow-x: 42%; } }
