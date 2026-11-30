@@ -76,17 +76,73 @@ document.querySelectorAll('main section').forEach((s) => { s.classList.add('reve
 // 배경음: 브라우저 정책상 자동 재생이 막혀 있어 첫 클릭·터치·키 입력 때 켭니다. 끈 상태는 기억합니다
 const bgmBtn = document.querySelector('[data-bgm]'), bgm = document.querySelector('[data-bgm-audio]'), bgmLabel = document.querySelector('[data-bgm-label]');
 if (bgmBtn && bgm) {
-  const TARGET = .45, WIND = .22; let fade = 0; const wind = document.querySelector('[data-wind-audio]'); // 바람 소리: 배경음과 함께 켜지고 꺼지는 환경음
-  const set = (on) => { bgmBtn.setAttribute('aria-pressed', String(on)); const t = on ? '배경음 끄기' : '배경음 켜기'; bgmBtn.title = t; bgmLabel.textContent = t; };
-  const ramp = (to, done) => { cancelAnimationFrame(fade); const from = bgm.volume, wFrom = wind ? wind.volume : 0, wTo = to ? WIND : 0, t0 = performance.now(); const step = (t) => { const k = Math.min((t - t0) / 900, 1); bgm.volume = from + (to - from) * k; if (wind) wind.volume = wFrom + (wTo - wFrom) * k; if (k < 1) fade = requestAnimationFrame(step); else done?.(); }; fade = requestAnimationFrame(step); };
-  const play = () => { bgm.volume = 0; if (wind) { wind.volume = 0; wind.play().catch(() => {}); } bgm.play().then(() => { set(true); ramp(TARGET); }).catch((err) => { set(false); console.warn('[cv] bgm', err); }); };
-  const stop = () => { set(false); ramp(0, () => { bgm.pause(); wind?.pause(); }); };
-  let off = false; try { off = localStorage.getItem('cv-bgm') === 'off'; } catch {}
-  bgmBtn.addEventListener('click', (e) => { e.stopPropagation(); if (bgm.paused) { play(); try { localStorage.removeItem('cv-bgm'); } catch {} } else { stop(); try { localStorage.setItem('cv-bgm', 'off'); } catch {} } });
-  // 브라우저가 '사용자 동작'으로 인정하는 click·touchend·keydown에서 켭니다(pointerdown은 Safari 등에서 소리 허용으로 안 쳐 줌). 소리 버튼을 누른 경우는 버튼이 직접 처리
-  const EV = ['click', 'touchend', 'keydown'];
-  const first = (e) => { if (e.target instanceof Element && e.target.closest('[data-bgm]')) return; EV.forEach((t) => removeEventListener(t, first, true)); if (!off && bgm.paused) play(); };
-  EV.forEach((t) => addEventListener(t, first, true));
+  const windAudio = document.querySelector('[data-wind-audio]');
+  const status = document.querySelector('[data-bgm-status]');
+  const labels = {
+    ko: ['배경음 켜기', '배경음 끄기', '배경음 불러오는 중', '배경음을 재생하지 못했습니다. 다시 눌러 주세요.'],
+    en: ['Play background music', 'Stop background music', 'Loading background music', 'Could not play background music. Press to retry.'],
+    ja: ['BGMを再生', 'BGMを停止', 'BGMを読み込み中', 'BGMを再生できませんでした。もう一度押してください。'],
+  };
+  let state = 'off';
+  let playbackId = 0;
+  let off = false;
+  try { off = localStorage.getItem('cv-bgm') === 'off'; } catch {}
+  const render = () => {
+    const [play, stop, loading, error] = labels[document.documentElement.lang] || labels.ko;
+    const label = { off: play, playing: stop, loading, error }[state];
+    bgmBtn.setAttribute('aria-pressed', String(state === 'playing'));
+    bgmBtn.setAttribute('aria-busy', String(state === 'loading'));
+    bgmBtn.title = label;
+    if (bgmLabel) bgmLabel.textContent = label;
+    if (status) status.textContent = state === 'loading' || state === 'error' ? label : '';
+  };
+  const setState = (value) => { state = value; render(); };
+  const play = async () => {
+    const request = ++playbackId;
+    setState('loading');
+    bgm.volume = .45;
+    // 같은 사용자 입력 안에서 두 음원을 요청하되 BGM부터 시작합니다.
+    const music = bgm.play();
+    if (windAudio) {
+      windAudio.volume = .14;
+      windAudio.play().catch(() => {});
+    }
+    try {
+      await music;
+      if (request === playbackId) setState('playing');
+    } catch {
+      if (request !== playbackId) return;
+      windAudio?.pause();
+      setState('error');
+    }
+  };
+  const stop = () => {
+    playbackId += 1;
+    bgm.pause();
+    windAudio?.pause();
+    setState('off');
+  };
+  const events = ['click', 'touchend', 'keydown'];
+  const first = (event) => {
+    if (event.target instanceof Element && event.target.closest('[data-bgm]')) return;
+    clearFirst();
+    if (!off && state === 'off') play();
+  };
+  const clearFirst = () => events.forEach((type) => removeEventListener(type, first, true));
+  events.forEach((type) => addEventListener(type, first, true));
+  bgmBtn.addEventListener('click', () => {
+    clearFirst();
+    off = state === 'playing' || state === 'loading';
+    try { if (off) localStorage.setItem('cv-bgm', 'off'); else localStorage.removeItem('cv-bgm'); } catch {}
+    if (off) stop(); else play();
+  });
+  bgm.addEventListener('error', () => {
+    if (state !== 'playing') return;
+    windAudio?.pause();
+    setState('error');
+  });
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  render();
 }
 
 // 바람 이펙트: 붉은 테두리 파편이 오른쪽에서 왼쪽으로 바람에 휘날립니다
