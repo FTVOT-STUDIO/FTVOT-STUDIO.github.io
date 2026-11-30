@@ -7,7 +7,7 @@ const step = (n) => { const k = Math.min(1, (n - t0) / D); scrollTo(0, Math.roun
 // 스크롤은 브라우저 기본 스크롤을 그대로 씁니다 (관성 스크롤 라이브러리는 이질감 때문에 뺐습니다).
 import { initIntro, initSky } from './intro.js?v=20261120a';
 import { initCosmos } from './cosmos.js?v=20261117q';
-import { initSephirot } from './sephirot.js?v=20261118b';
+import { initSephirot } from './sephirot.js?v=20261130a';
 import { initGalleryAdmin } from './gallery-admin.js?v=20261117a';
 import { initGames } from './games.js?v=20261118a';
 import { initGameAdmin } from './game-admin.js?v=20261118d';
@@ -425,39 +425,41 @@ state.hidden = false;
 state.querySelector('p').textContent = title;
 state.querySelector('span:last-child').textContent = detail;
 };
-/* 갤러리 페이지: 한 페이지에 9점(3×3). 9점을 넘으면 그리드 아래 이전/다음 버튼과 쪽수로 넘깁니다 */
-const PER_PAGE = 9; let page = 0, allFiles = [];
-const pager = document.createElement('nav'); pager.className = 'art-pager'; pager.setAttribute('aria-label', '갤러리 페이지'); pager.hidden = true;
-pager.innerHTML = '<button type="button" data-art-page="-1" aria-label="이전 페이지">←</button><span class="mono" data-art-pos>1 / 1</span><button type="button" data-art-page="1" aria-label="다음 페이지">→</button>';
+// 열 수에 맞춰 페이지당 작품 수를 정합니다.
+const mobileGallery = matchMedia('(max-width: 560px)');
+const pageSize = () => mobileGallery.matches ? 8 : 9;
+let page = 0, allFiles = [], currentSize = pageSize();
+const pager = document.createElement('nav');
+pager.className = 'art-pager';
+pager.setAttribute('aria-label', '갤러리 페이지');
+pager.hidden = true;
+pager.innerHTML = '<button type="button" data-art-page="-1" aria-label="이전 페이지">←</button><span class="mono" data-art-pos aria-live="polite">1 / 1</span><button type="button" data-art-page="1" aria-label="다음 페이지">→</button>';
 grid.after(pager);
-pager.addEventListener('click', (e) => { const b = e.target instanceof Element ? e.target.closest('[data-art-page]') : null; if (!b) return;
-const dir = Number(b.dataset.artPage), pages = Math.ceil(allFiles.length / PER_PAGE); if (turning || pages < 2) return; turning = true;
-/* 순서: 그리드 윗부분이 화면 위로 지나가 있으면 먼저 그리드 시작점으로 올라간 뒤, 그다음 페이지를 넘깁니다 */
-const turn = () => {
-/* 페이지 넘김: 지금 그림들이 넘기는 방향으로 살짝 밀리며 흐려지고, 새 그림들이 반대쪽에서 들어옵니다 (높이는 고정해 아래 내용이 튀지 않게) */
-const h0 = grid.offsetHeight; grid.style.height = `${h0}px`; grid.dataset.turn = dir > 0 ? 'out-next' : 'out-prev';
-setTimeout(() => { page = (page + dir + pages) % pages; render(allFiles, true); grid.dataset.turn = dir > 0 ? 'in-next' : 'in-prev';
-/* 높이도 부드럽게: 새 페이지의 실제 높이를 재고, 예전 높이에서 그 높이로 0.5초 동안 늘이거나 줄여 아래 장(네차흐)이 휙 올라오지 않게 */
-grid.style.height = 'auto'; const h1 = grid.offsetHeight; grid.style.height = `${h0}px`; void grid.offsetHeight;
-/* 순서: 줄어들 때는 그림이 먼저 자리 잡은 뒤(0.4초) 높이가 줄어 아래 장이 따라 올라오고, 늘어날 때는 공간을 먼저 벌린 뒤 그림이 들어옵니다 */
-const shrink = h1 < h0, hDelay = shrink ? .4 : 0, inDelay = shrink ? 0 : .35;
-grid.style.transition = `height .5s cubic-bezier(.22, .8, .2, 1) ${hDelay}s, opacity .3s ease ${inDelay}s, translate .4s cubic-bezier(.16, 1, .3, 1) ${inDelay}s`; grid.style.height = `${h1}px`;
-requestAnimationFrame(() => requestAnimationFrame(() => { grid.dataset.turn = ''; setTimeout(() => { grid.style.height = ''; grid.style.transition = ''; turning = false; }, 950); }));
-}, 220); };
-const gt = grid.getBoundingClientRect().top; if (gt < 80) window.__scrollThen(gt + scrollY - 120, turn); else turn(); });
-let turning = false;
+pager.addEventListener('click', (event) => {
+const button = event.target instanceof Element ? event.target.closest('[data-art-page]') : null;
+const pages = Math.ceil(allFiles.length / currentSize);
+if (!button || pages < 2) return;
+page = (page + Number(button.dataset.artPage) + pages) % pages;
+render(allFiles);
+});
+mobileGallery.addEventListener('change', () => {
+const first = page * currentSize;
+currentSize = pageSize();
+page = Math.floor(first / currentSize);
+render(allFiles);
+});
 const artHref = (f) => `https://raw.githubusercontent.com/FTVOT-STUDIO/FTVOT-STUDIO.github.io/main/docs/assets/gallery/${encodeURIComponent(f.name)}?v=${encodeURIComponent(f.sha)}`;
 window.__artworkItems = () => allFiles.map((f) => ({ href: artHref(f), alt: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') }));
-window.__artworkGoto = (idx) => { const target = Math.floor(idx / PER_PAGE); if (target !== page && target >= 0) { page = target; render(allFiles, true); } };
+window.__artworkGoto = (idx) => { const target = Math.floor(idx / currentSize); if (target !== page && target >= 0) { page = target; render(allFiles); } };
 /* 방금 올린 그림: 목록 API가 늦게 갱신돼도 10분 동안은 바로 보이게 합쳐 둡니다 */
 const withExtras = (files) => { let extra = []; try { extra = JSON.parse(sessionStorage.getItem('ftvot-gallery-extra') || '[]').filter((x) => x && typeof x.name === 'string' && Date.now() - (x.time || 0) < 600000); } catch { /* 없음 */ }
 let gone = new Set(); try { gone = new Set(JSON.parse(sessionStorage.getItem('ftvot-gallery-removed') || '[]').filter((x) => Date.now() - x.time < 600000).map((x) => x.name)); } catch { /* 없음 */ }
 files = files.filter((f) => !gone.has(f.name)); /* 방금 지운 그림은 목록 API가 늦어도 바로 숨김 */
 const names = new Set(files.map((f) => f.name)); return [...files, ...extra.filter((x) => !names.has(x.name)).map(({ name, sha }) => ({ name, sha: String(sha) }))].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true })); };
-const render = (files, keepPage = false) => {
+const render = (files) => {
 files = withExtras(files.filter(validFile)).filter(validFile);
 allFiles = files;
-const pages = Math.max(1, Math.ceil(files.length / PER_PAGE)); if (!keepPage) page = Math.min(page, pages - 1);
+const pages = Math.max(1, Math.ceil(files.length / currentSize)); page = Math.min(page, pages - 1);
 artObserver.disconnect();
 grid.replaceChildren();
 if (count) count.textContent = `ART COLLECTION / ${String(files.length).padStart(2, '0')}`;
@@ -468,8 +470,8 @@ return;
 }
 state.hidden = true;
 const fragment = document.createDocumentFragment();
-const offset = page * PER_PAGE;
-files.slice(offset, offset + PER_PAGE).forEach((file, j) => { const i = offset + j;
+const offset = page * currentSize;
+files.slice(offset, offset + currentSize).forEach((file, j) => { const i = offset + j;
 const title = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
 const url = `https://raw.githubusercontent.com/FTVOT-STUDIO/FTVOT-STUDIO.github.io/main/docs/assets/gallery/${encodeURIComponent(file.name)}?v=${encodeURIComponent(file.sha)}`;
 const figure = document.createElement('figure');
@@ -535,6 +537,13 @@ caption.append(number, name);
 figure.append(link, mirror, caption);
 fragment.append(figure);
 });
+// 마지막 페이지도 같은 행 수를 유지해 페이지 버튼이 움직이지 않게 합니다.
+if (pages > 1 && files.length - offset < currentSize) {
+const spacer = document.createElement('div');
+spacer.className = 'artwork-page-spacer';
+spacer.setAttribute('aria-hidden', 'true');
+fragment.append(spacer);
+}
 grid.append(fragment);
 };
 const load = async (force = false) => {
@@ -569,7 +578,7 @@ refresh.disabled = false;
 };
 refresh.hidden = false;
 refresh.addEventListener('click', () => load(true));
-document.addEventListener('gallery:changed', () => { render(allFiles, true); load(true); }); // 관리 창에서 바꾸면 지금 목록에서 바로 반영하고, 서버 목록은 뒤에서 다시 확인 // 관리 창에서 바꾸면 목록을 바로 다시 불러옵니다
+document.addEventListener('gallery:changed', () => { render(allFiles); load(true); }); // 관리 창에서 바꾸면 지금 목록에서 바로 반영하고, 서버 목록은 뒤에서 다시 확인 // 관리 창에서 바꾸면 목록을 바로 다시 불러옵니다
 // 갤러리를 열 때만 요청해 불필요한 네트워크 호출을 줄입니다.
 if ('IntersectionObserver' in window) {
 const observer = new IntersectionObserver((entries) => {
@@ -746,40 +755,6 @@ glideRaf = requestAnimationFrame(step);
 /* top: 숫자, resolve: 매 프레임 목적지를 다시 계산하는 함수(선택) */
 window.__glideTo = (top, resolve) => { if (reduce.matches) { scrollTo(0, resolve ? resolve() : top); return; } glideTo(top, resolve); };
 })();
-
-// 펼침 목록(details)을 열면, 펼침 애니메이션이 끝난 뒤 부드럽게 미끄러지며 내용을 화면에 맞춰 줍니다.
-// 내용이 화면보다 길면 제목을 상단바 아래에, 짧으면 끝까지 보이는 만큼만 내립니다
-(() => {
-const TOP_GAP = 76, BOTTOM_GAP = 28;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let anim = 0;
-const ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const glide = (delta) => {
-cancelAnimationFrame(anim);
-if (reduce.matches) { scrollBy(0, delta); return; }
-const from = scrollY, start = performance.now(), dur = Math.min(900, 420 + Math.abs(delta) * .5);
-const step = (now) => { const k = Math.min(1, (now - start) / dur); scrollTo(0, Math.round(from + delta * ease(k))); if (k < 1) anim = requestAnimationFrame(step); };
-anim = requestAnimationFrame(step);
-};
-const reveal = (item, predict) => {
-const r = item.getBoundingClientRect();
-// predict: 펼침 애니메이션이 끝났을 때의 높이(scrollHeight)로 미리 계산해, 펼쳐지는 것과 동시에 스크롤을 시작합니다
-const rect = predict ? { top: r.top, height: item.scrollHeight, bottom: r.top + item.scrollHeight } : r;
-const room = innerHeight - TOP_GAP - BOTTOM_GAP;
-let delta = 0;
-if (rect.top < TOP_GAP) delta = rect.top - TOP_GAP;
-else { const nav = item.closest('section, article')?.querySelector('.arka-nav.is-reader-nav'); const navB = nav ? nav.getBoundingClientRect().bottom : 0; const topLine = Math.max(TOP_GAP, navB > 0 && navB < innerHeight * .5 ? navB + 12 : 0); delta = Math.max(0, rect.top - topLine); } /* 펼친 항목의 맨 위를 상단 메뉴·고정 탭 바로 아래까지 올림 */
-if (Math.abs(delta) > 4) glide(delta);
-};
-document.addEventListener('toggle', (event) => {
-const item = event.target;
-if (!(item instanceof HTMLDetailsElement) || !item.open) return;
-// 펼침과 동시에 최종 높이 기준으로 바로 미끄러지고, 늦게 뜨는 그림으로 높이가 바뀐 경우만 나중에 살짝 보정합니다
-requestAnimationFrame(() => { if (item.open) reveal(item, true); });
-setTimeout(() => { if (item.open) reveal(item); }, 1500);
-}, true);
-})();
-
 
 // 주소창 해시를 현재 위치에 맞춥니다: 첫 화면(나무, 활성·비활성 모두)에서는 #main, 그 아래에서는 보고 있는 세피라 장(#kether 등)
 (() => {
