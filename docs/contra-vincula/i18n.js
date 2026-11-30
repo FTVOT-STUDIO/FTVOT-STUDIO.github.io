@@ -36,20 +36,20 @@ const T = [
     '思いがけない手が牢の扉を開けた日、ティフェレトを除くすべての信徒の記憶が霧のように曇ります。その霧が晴れるまで残された時間は七日。その間に、ティフェレトに立ち向かうための<b>七つの真実</b>を手に入れなければなりません。'
   ]],
   ['#story .quote', ['What she seeks is not revenge. It is the freedom to decide her own life, bound by no one\'s command.'], ['彼女が望むのは復讐ではありません。誰の命令にも縛られず、自らの生き方を自分で決める自由です。']],
-  ['.cast .role', ['The Defiant Exile', 'The Beauty That Enthralls the World', 'The One Saint Chosen by Beauty', 'Tiphareth\'s Devoted Believer', 'The Girl with a Book and Pen'], ['抗う追放者', '世界を魅了する美', '美が選んだ唯一の聖女', 'ティフェレトの忠実な信徒', '本とペンを持つ少女']],
+  ['.cast .role', ['The Defiant Exile', 'The Beauty That Enthralls the World', 'The One Saint Chosen by Beauty', 'Tiphareth\'s Devoted Believer', 'The Last Stranger from a Lost World'], ['抗う追放者', '世界を魅了する美', '美が選んだ唯一の聖女', 'ティフェレトの忠実な信徒', '消えた世界の最後の異邦人']],
   ['.cast h3', ['Seraphina Lilith', 'Tiphareth', 'Julos de Pore', 'Andromalius', 'Xico'], ['セラフィナ・リリス', 'ティフェレト', 'ジュロス・ド・ポア', 'アンドロマリウス', 'シコ']],
   ['.cast article > p:not(.role)', [
     'A former angel who lost her wings for defying the order of heaven. She is neither a righteous hero nor a flawless savior, and will not shy from cruel choices to win back her freedom.',
     'The Sephira of beauty and head of the Faust Church. She seeks to mend a divided world through salvation, yet that salvation is faith to some and a chain upon freedom to others.',
-    'A figure of absolute faith in Tiphareth. Tiphareth lies at the heart of her every action and judgment, and that faith shapes how she sees the world and judges others. Her relationship with Lilith is tangled up in that same faith.',
+    'A figure of absolute faith in Tiphareth. Tiphareth lies at the heart of her every action and judgment, and that faith shapes how she sees the world and judges others.',
     'One who serves Tiphareth and carries out her will. He values the church\'s order and his own convictions above all, and plays a key role in the conflict with Lilith.',
-    'Wearing a pink ribbon and a red cloak, she holds a book in one hand and a pen in the other.'
+    'Separated from her parents during the Great Invasion of Arca, Xico was swept into a dimensional rift. After being rescued by Yesod, she seeks a way home to learn what became of her world and her parents.'
   ], [
     '天界の秩序に抗い翼を失った元天使。正義の英雄でも完全無欠の救世主でもなく、自由を取り戻すためなら残酷な選択もためらいません。',
     '美の権能を持つセフィラにしてファウスト教の教主。救いによって分かたれた世界をつなごうとしますが、その救いはある者には信仰であり、ある者には自由を奪う鎖です。',
-    'ティフェレトへの絶対的な信仰を抱く人物。その行動と判断の奥には常にティフェレトがあり、その信仰は世界の見方や他者への判断にも影響を与えます。リリスとの関係もまた、この信仰と複雑に絡み合っています。',
+    'ティフェレトへの絶対的な信仰を抱く人物。その行動と判断の奥には常にティフェレトがあり、その信仰は世界の見方や他者への判断にも影響を与えます。',
     'ティフェレトに仕え、その意志を遂行する人物。教団の秩序と自らの信念を何よりも重んじ、リリスとの対立において重要な役割を担います。',
-    'ピンクのリボンと赤いマントを身につけ、片手に本を、もう片方の手にペンを持っています。'
+    'アルカ大侵攻で両親と離れ離れになり、次元の裂け目に巻き込まれた異邦人。イェソドに救出された後、消えた故郷と両親の消息を確かめるため、帰る道を探しています。'
   ]],
   ['.gp h3', ['Investigation', 'Dialogue & Choices', 'Deduction & Mind Games', 'Time Management', 'RPG Elements', 'Relationships', 'Branching Story'], ['調査・探索', '会話・選択肢', '推理・心理戦', '時間管理', 'RPG要素', '人物関係', '分岐するストーリー']],
   ['.gp p', ['Search places and people to gather clues, records, and evidence.', 'Read what others say and do, and turn the conversation with your choices.', 'Find the contradictions in testimony and pierce them with evidence.', 'Over seven days, decide where to search and whom to meet.', 'Weigh your health, action points, and suspicion before every move.', 'Affection, emotion, and past actions change how people react and what they reveal.', 'Your choices and findings decide where the story branches.'], ['場所や人物を調べ、手がかりや記録、証拠を集めます。', '相手の言葉と行動を読み、選択で会話の流れを変えます。', '証言の矛盾を見つけ、証拠で突き崩します。', '七日の間に、どこを調べ誰に会うかを決めなければなりません。', '体力や行動力、疑念度を見極めながら、一つひとつの行動を決めます。', '好感度や感情、これまでの行動によって、反応や得られる情報が変わります。', '選択と調査の結果によって、物語の流れが分かれていきます。']],
