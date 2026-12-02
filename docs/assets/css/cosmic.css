@@ -680,3 +680,5 @@ html.scroll-frozen, html.scroll-frozen body { overflow: hidden !important; overs
 @media (max-width: 560px) {
   .s-tiferet .artwork-page-spacer { grid-row: 4; grid-column: 2; }
 }
+.ho-link { color: inherit; text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / .25); transition: border-color .2s, color .2s; }
+.ho-link:hover { color: #fff; border-color: currentColor; }
