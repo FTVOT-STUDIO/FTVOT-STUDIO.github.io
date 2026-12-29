@@ -31,22 +31,22 @@ C, G, Am, F, Em, Dm = (48, 52, 55, 60), (47, 50, 55, 59), (45, 52, 57, 60), (41,
 def arp(ch, bar, v=48): return [(ch[k], bar*4+i*.5, 1.1, v) for i, k in enumerate((0, 2, 3, 2, 1, 2, 3, 2))]
 def hold(ch, bar, l=4, v=40, tr=0): return [(n+tr, bar*4, l, v) for n in ch[1:]]
 seq = [C, G, Am, F, C, Em, F, G]
-day = lambda: [(0, 92, 58, sum((arp(c, b) for b, c in enumerate(seq*2)), [])), (10, 82, 72, tune(0)+tune(16, 0, 66)+tune(32, 0, 74)+tune(48, 0, 70)), (45, 70, 40, [(c[0]+12, b*4+k, .4, 52) for b, c in enumerate(seq*2) for k in (0, 1.5, 2, 3)]), (73, 58, 86, tune(32, -12, 50)), (48, 40, 64, sum((hold(c, b, 4, 34) for b, c in enumerate(seq*2) if b > 7), []))]
+day = lambda: [(0, 92, 58, sum((arp(c, b) for b, c in enumerate(seq*2)), [])), (10, 82, 72, tune(0)+tune(16, 0, 66)+tune(32, 0, 74)+tune(48, 0, 70)), (12, 62, 40, [(c[0]+12, b*4+k, .4, 52) for b, c in enumerate(seq*2) for k in (0, 1.5, 2, 3)]), (73, 58, 86, tune(32, -12, 50)), (89, 38, 64, sum((hold(c, b, 4, 30) for b, c in enumerate(seq*2) if b > 7), []))]
 render('day', 92, 64, day())
 render('memory', 58, 16, [(10, 100, 64, tune(0, 0, 62)), (89, 44, 64, hold(C, 0, 8, 34)+hold(F, 2, 8, 34))])
 # 엔딩: 약속 선율이 처음으로 끊기지 않고 끝까지 갑니다. 첼로로 부르고 바이올린이 받아 답합니다
 hq = [C, G, Am, Em, F, C, Dm, G]
-render('home', 76, 64, [(0, 94, 58, sum((arp(c, b, 44) for b, c in enumerate(hq*2)), [])), (42, 78, 70, tune(0, -12, 62)+tune(32, -12, 58)), (40, 82, 80, tune(16, 0, 60)+tune(48, 0, 66)), (48, 48, 60, sum((hold(c, b, 4, 36) for b, c in enumerate(hq*2) if b > 3), [])), (10, 60, 40, tune(32, 12, 48)), (32, 66, 64, [(c[0]-12, b*4, 3.8, 50) for b, c in enumerate(hq*2)])])
+render('home', 76, 64, [(24, 88, 52, sum((arp(c, b, 46) for b, c in enumerate(hq*2)), [])), (0, 86, 70, tune(0, 0, 58)+tune(16, 0, 62)+tune(32, 0, 60)+tune(48, 0, 66)), (10, 56, 40, tune(32, 12, 44)), (73, 46, 84, tune(48, 0, 50)), (89, 40, 60, sum((hold(c, b, 4, 32) for b, c in enumerate(hq*2) if b > 3), [])), (32, 66, 64, [(c[0]-12, b*4, 3.8, 50) for b, c in enumerate(hq*2)])])
 sadq = [Am, F, C, G, Am, Dm, F, Em]
-render('sad', 60, 64, [(0, 98, 60, sum(([(c[0], b*4, 3.8, 46), (c[2], b*4+1, 2.8, 36), (c[3], b*4+2, 1.9, 38)] for b, c in enumerate(sadq*2)), [])+tune(0, -3+3, 58)), (42, 86, 74, tune(32, -24, 66)), (48, 46, 50, sum((hold(c, b, 4, 36, 12) for b, c in enumerate(sadq*2) if b > 5), []))])
+render('sad', 60, 64, [(0, 98, 60, sum(([(c[0], b*4, 3.8, 46), (c[2], b*4+1, 2.8, 36), (c[3], b*4+2, 1.9, 38)] for b, c in enumerate(sadq*2)), [])+tune(0, 0, 58)+tune(32, 0, 60)), (11, 58, 78, tune(16, 0, 44, 1)), (89, 40, 50, sum((hold(c, b, 4, 32) for b, c in enumerate(sadq*2) if b > 3), []))])
 render('uneasy', 64, 48, [(0, 96, 58, [(n, t, 3.6, v) for t, n, v in ((0, 45, 44), (1.5, 76, 40), (3, 75, 34), (4, 45, 40), (6, 79, 42), (8, 41, 44), (9.5, 81, 38), (11, 80, 34), (12, 40, 42), (14, 76, 36), (16, 45, 44), (17.5, 76, 42), (19, 72, 36), (20, 44, 42), (22, 75, 38), (24, 41, 44), (26, 84, 34), (28, 40, 42), (29.5, 83, 40), (31, 76, 30), (32, 45, 44), (34, 79, 36), (36, 43, 40), (37.5, 78, 38), (40, 41, 44), (42, 76, 34), (44, 40, 44), (46, 75, 30))]), (89, 60, 70, [(n, b*8, 8, 38) for b, ch in enumerate(((45, 52, 59), (44, 51, 60), (41, 52, 59), (40, 51, 58), (45, 52, 59), (40, 47, 53))) for n in ch]), (92, 34, 40, [(88, 10, 6, 34), (87, 26, 6, 34), (83, 42, 6, 30)])])
 def wow(depth, rate, low, noise):
     def f(b):
         n = len(b); t = np.arange(n); cyc = max(1, round(n/SR*rate)); ph = t+depth*SR*np.sin(2*np.pi*cyc*t/n); o = np.stack([np.interp(ph % n, t, b[:, c]) for c in (0, 1)], 1)
         S = np.fft.rfft(o, axis=0); fr = np.fft.rfftfreq(n, 1/SR); S *= (1/(1+(fr/low)**4))[:, None]; o = np.fft.irfft(S, n, axis=0); o /= np.abs(o).max(); return o+rng.normal(0, noise, o.shape)
     return f
-render('dark', 50, 32, [(44, 66, 64, [(n, b*8, 8, 46) for b, ch in enumerate(((33, 40, 41), (32, 39, 45), (33, 40, 41), (31, 38, 44))) for n in ch]), (43, 80, 64, [(33, 0, 16, 50), (31, 16, 16, 50)]), (47, 84, 64, [(33, b*2+k, .4, v) for b in range(16) for k, v in ((0, 52), (.42, 38))]), (92, 40, 90, [(82, 5, 5, 34), (81, 13, 5, 34), (88, 22, 6, 30), (87, 27, 5, 30)])], post=wow(.004, .3, 3200, .002))
-render('null', 44, 32, [(10, 92, 64, tune(0, -3, 60, 2, (3, 8), {5: 1, 10: -1, 12: 1})), (52, 52, 50, [(n, b*8, 8, 42) for b, ch in enumerate(((45, 52, 57), (44, 51, 56), (41, 48, 57), (40, 47, 56))) for n in ch]), (43, 70, 64, [(33, 0, 16, 46), (29, 16, 8, 46), (28, 24, 8, 46)])], post=wow(.012, .55, 2600, .004))
+render('dark', 50, 32, [(0, 92, 56, [(n, t, 6, v) for t, n, v in ((0, 33, 58), (3, 64, 34), (4.5, 65, 30), (8, 32, 56), (11.5, 68, 32), (13, 63, 28), (16, 33, 58), (18.5, 64, 34), (20, 65, 34), (21, 71, 28), (24, 31, 56), (27, 62, 32), (29.5, 61, 30))]), (10, 60, 84, tune(1, 0, 46, 1.9, (2, 5, 8, 11), {4: 1, 7: -1, 10: 1})), (52, 46, 50, [(n, b*8, 8, 34) for b, ch in enumerate(((45, 52), (44, 51), (45, 52), (43, 50))) for n in ch]), (47, 84, 64, [(33, b*2+k, .4, v) for b in range(16) for k, v in ((0, 52), (.42, 38))]), (14, 34, 40, [(57, 7, 7, 34), (56, 23, 7, 34)])], post=wow(.005, .3, 3000, .002))
+render('null', 44, 32, [(10, 92, 64, tune(0, -3, 60, 2, (3, 8), {5: 1, 10: -1, 12: 1})), (52, 52, 50, [(n, b*8, 8, 42) for b, ch in enumerate(((45, 52, 57), (44, 51, 56), (41, 48, 57), (40, 47, 56))) for n in ch]), (38, 44, 64, [(33, 0, 16, 46), (29, 16, 8, 46), (28, 24, 8, 46)])], post=wow(.012, .55, 2600, .004))
 # ── 효과음 ──
 T = lambda s: np.arange(int(s*SR))/SR
 def env(t, a, d): return np.minimum(t/a, 1)*np.exp(-np.maximum(t-a, 0)/d)

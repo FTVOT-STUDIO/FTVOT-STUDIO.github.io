@@ -45,5 +45,36 @@
 - 캐릭터 그림과 이야기: © 세구 스튜디오 (FTVOT STUDIO)
 - 대결 화면 배경음 `assets/bgm.mp3`: "Killing time of ruler", © K'z Art Storage (사용자 제공 파일)
 - 스토리 음악과 효과음 `assets/audio/`: 직접 제작(`tools/null-protocol/build_audio.py`). 악기 소리는 FluidR3 GM SoundFont, MIT, © Frank Wen
+- 웃음, 숨소리, 문, 사이렌 등 실제 녹음(`tools/null-protocol/build_real.py`): 모두 CC0 1.0, Freesound 원본을 ESC-50 모음(https://github.com/karolpiczak/ESC-50)에서 CC0 표기된 것만 골라 가공
+  - evil-laugh.wav — dlovere, https://freesound.org/people/dlovere/sounds/167571/
+  - Cackling Laugh.mp3 — fattirewhitey, https://freesound.org/people/fattirewhitey/sounds/259514/
+  - Young girl laughing uncontrollably.mp3 — caculo, https://freesound.org/people/caculo/sounds/164243/
+  - Laughing Man — scottemoil, https://freesound.org/people/scottemoil/sounds/263775/
+  - laugh5_woman.wav — sagetyrtle, https://freesound.org/people/sagetyrtle/sounds/72695/
+  - FemaleLaughing.wav — morningfrost, https://freesound.org/people/morningfrost/sounds/118487/
+  - Male Laughter.wav — Eneasz, https://freesound.org/people/Eneasz/sounds/119459/
+  - Laugh.wav — JulieBaka, https://freesound.org/people/JulieBaka/sounds/181599/
+  - laughs2.wav — sagetyrtle, https://freesound.org/people/sagetyrtle/sounds/36164/
+  - Frightened Breathing.aiff — nickrave, https://freesound.org/people/nickrave/sounds/112557/
+  - Breathing_scared.wav — Adam_N, https://freesound.org/people/Adam_N/sounds/166125/
+  - female deep breathing.aif — Walter_Odington, https://freesound.org/people/Walter_Odington/sounds/18631/
+  - door hinge squeak creak o,c.aiff — kyles, https://freesound.org/people/kyles/sounds/51805/
+  - kast_extreem_kraken.mp3 — stijnjobse, https://freesound.org/people/stijnjobse/sounds/103401/
+  - Door Knock - with urgency.wav — FreqMan, https://freesound.org/people/FreqMan/sounds/144510/
+  - Knocking 2 — barrygusey, https://freesound.org/people/barrygusey/sounds/134915/
+  - Wet Footsteps in Small Shower Cabin.wav — RutgerMuller, https://freesound.org/people/RutgerMuller/sounds/51147/
+  - Footsteps in Factory Hall on Wood and Concrete.wav — RutgerMuller, https://freesound.org/people/RutgerMuller/sounds/155858/
+  - Fly_versus_Lamp.wav — 1pjladd2, https://freesound.org/people/1pjladd2/sounds/143118/
+  - flys-I.wav — galeku, https://freesound.org/people/galeku/sounds/46938/
+  - Binaural keyboard touch-typing.wav — d_mcd, https://freesound.org/people/d_mcd/sounds/177243/
+  - Typing External Keyboard 2.wav — BigKahuna360, https://freesound.org/people/BigKahuna360/sounds/155568/
+  - catHowling1.wav — Zabuhailo, https://freesound.org/people/Zabuhailo/sounds/146964/
+  - cheering and clapping crowd 2 — AlaskaRobotics, https://freesound.org/people/AlaskaRobotics/sounds/221567/
+  - Small Crowd Clapping 2 — snakebarney, https://freesound.org/people/snakebarney/sounds/138114/
+  - Clapping, Small audience, far away.wav — issalcake, https://freesound.org/people/issalcake/sounds/115921/
+  - glass-explosion_01.ogg — C_Rogers, https://freesound.org/people/C_Rogers/sounds/203371/
+  - Glass Break — avrahamy, https://freesound.org/people/avrahamy/sounds/141563/
+  - civildefense.wav — guitarguy1985, https://freesound.org/people/guitarguy1985/sounds/54084/
+  - Fire Crackling 01.mp3 — kingsrow, https://freesound.org/people/kingsrow/sounds/182369/
 - Black And White Picture, Kirang Haerang, East Sea Dokdo: SIL OFL 1.1, © 각 글꼴의 Project Authors, https://github.com/google/fonts/tree/main/ofl
 - Gaegu(배경 그림 속 글씨): SIL OFL 1.1, © JIKJI SOFT, https://fonts.google.com/specimen/Gaegu

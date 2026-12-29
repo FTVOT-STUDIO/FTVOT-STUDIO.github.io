@@ -17,8 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/icon.png" type="image/png">
-<link rel="stylesheet" href="./np.css?v=10">
-<script src="./np.js?v=10" type="module"></script>
+<link rel="stylesheet" href="./np.css?v=11">
+<script src="./np.js?v=11" type="module"></script>
 <!--
   Credits
   - 그림, 이야기: © 세구 스튜디오 (FTVOT STUDIO) / 클로와 친구들: https://clau.ocgk123.uk
@@ -35,16 +35,21 @@
   <canvas class="sky" id="sky" aria-hidden="true"></canvas>
   <div class="line" id="foes"></div>
   <canvas class="ground" id="ground" aria-hidden="true"></canvas>
+  <canvas class="war" id="war" aria-hidden="true"></canvas>
   <canvas class="slash" id="slash" aria-hidden="true"></canvas>
   <div class="line" id="crew"></div>
+  <canvas class="strike" id="strike" aria-hidden="true"></canvas>
+  <div class="peril" aria-hidden="true"></div>
+  <div class="peace-sea" id="peace" aria-hidden="true"></div>
+  <p class="day" id="day"></p>
   <section class="eye" id="eye" aria-labelledby="eye-label">
     <canvas id="iris" aria-hidden="true"></canvas>
     <div class="eye__num" id="meter" role="meter" aria-labelledby="eye-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><b id="num">100</b><i>%</i></div>
-    <h1 id="eye-label">널 프로토콜 기여도</h1>
+    <h1 class="sr" id="eye-label">널 프로토콜에게 빼앗긴 세계</h1>
   </section>
   <div class="call">
-    <p id="call-text">기여도를 0%로 만들어 주세요</p>
-    <button class="go" id="open-missions" type="button"><span id="go-text">작전 참여</span></button>
+    <p id="call-text">우리 세계가 먹히고 있습니다</p>
+    <button class="go" id="open-missions" type="button"><span id="go-text">반격하기</span></button>
   </div>
   <p class="typing" id="typing" aria-hidden="true">그로키 님이 입력하고 있어요...</p>
   <div class="say" id="bubble" role="status"></div>
@@ -53,6 +58,7 @@
 <section class="vn" id="vn" aria-label="스토리" inert>
   <div class="vn__shot" id="shot">
     <div class="vn__bg" id="bg" aria-hidden="true"></div>
+    <div class="wall" id="wall" aria-hidden="true"></div>
     <div class="echo" id="echo" aria-hidden="true"></div>
     <canvas class="gaze" id="gaze" aria-hidden="true"></canvas>
     <div class="vn__stage" id="stage" aria-hidden="true"></div>
