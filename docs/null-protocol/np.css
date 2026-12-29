@@ -45,7 +45,7 @@ body:not([data-view="battle"]) .top { display: none; } [hidden] { display: none 
 
 /* ══ 로비 ══ */
 .sky, .slash { position: absolute; inset: 0; width: 100%; height: 100%; }
-.slash { z-index: 3; pointer-events: none; } .ground { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.slash { z-index: 4; pointer-events: none; } .ground { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .line { position: absolute; inset: 0; pointer-events: none; }
 #foes { z-index: 1; }
 #crew { z-index: 3; }
