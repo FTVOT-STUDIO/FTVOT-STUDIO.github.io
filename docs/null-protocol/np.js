@@ -1,6 +1,6 @@
-import { makeSound } from './sound.js?v=11';
-import { War } from './war.js?v=11';
-import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=11';
+import { makeSound } from './sound.js?v=12';
+import { War } from './war.js?v=12';
+import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=12';
 
 // 그림과 소리는 GitHub Pages에서 받습니다. ftvot.studio(Cloudflare 무료 경로)는 국내에서 큰 파일이 느립니다.
 const LIVE = location.hostname.endsWith('ftvot.studio');
@@ -21,7 +21,7 @@ const NICK = { clau: '아뉴데이', gitcat: '깃브리치', geepy: '지니어�
 const KO = { clau: '클로', gemmie: '제미', grokie: '그로키', gitcat: '깃캣', geepy: '지피', yuzuha: '유즈하' };
 // 제미는 어린아이라 가장 작습니다. 널 제미는 훌쩍 자란 모습이라 더 큽니다
 const TALL = { clau: 1, geepy: 1.04, gemmie: .74, grokie: 1, gitcat: 1, yuzuha: .98, null: .84 };
-const tallOf = (f) => (dark(f) && idOf(f) === 'gemmie' ? .93 : TALL[idOf(f)]);
+const tallOf = (f) => (dark(f) && idOf(f) === 'gemmie' ? 1.16 : TALL[idOf(f)]);
 const wide = matchMedia('(min-aspect-ratio: 4/5)');
 const sound = makeSound(BASE);
 
@@ -276,7 +276,7 @@ function playReveal(b, i, host, done) {
 const PHOTO = [['n-clau', 's'], ['n-gitcat', 's'], ['n-geepy', 's'], ['n-yuzuha', 's'], ['n-grokie', 's'], ['n-gemmie', 's'], ['clau', 'h'], ['gitcat', 'h'], ['geepy', 'h'], ['yuzuha', 'h'], ['grokie', 'h'], ['gemmie', 'h'], ['null', '']];
 function photoCard() {
   const d = make('div', 'photo'), shot = make('div', 'photo__in'), bg = new Image(); bg.src = `${BASE}assets/bg/seaset-0.webp`; bg.alt = ''; shot.append(bg);
-  extras = PHOTO.map(([f, e], k) => { const a = new Doodle(layersOf(f, e), { amp: .5 }), row = k < 6 ? 0 : 1, one = make('div', 'photo__one'), size = (row ? 52 : 60) * tallOf(f); one.style.left = `${k === 12 ? 66 : 10 + (k % 6) * 16}%`; one.style.height = `${k === 12 ? 26 : size}%`; one.style.bottom = `${k === 12 ? -5 : row ? -2 : 21}%`; one.style.zIndex = k === 12 ? 9 : row; const sw = make('div', `sway mv-${idOf(f)}`); sw.append(a.el); one.append(sw); shot.append(one); return a; });
+  extras = PHOTO.map(([f, e], k) => { const a = new Doodle(layersOf(f, e), { amp: .5 }), row = k < 6 ? 0 : 1, one = make('div', 'photo__one'), size = (row ? 52 : 60) * tallOf(f); one.style.left = `${k === 12 ? 66 : k < 6 ? 9.5 + k * 15.4 : 10 + (k % 6) * 16}%`; one.style.height = `${k === 12 ? 26 : size}%`; one.style.bottom = `${k === 12 ? -5 : row ? -2 : 21}%`; one.style.zIndex = k === 12 ? 9 : row; const sw = make('div', `sway mv-${idOf(f)}`); sw.append(a.el); one.append(sw); shot.append(one); return a; });
   d.append(shot, make('p', '', '열두 명의 바다'), make('small', '', '함께 싸워 주셔서 고맙습니다')); return d;
 }
 function cardFor(b, i) {
@@ -426,7 +426,7 @@ function leaveStory() {
 async function startStory(i, which = 'story', soft = false) {
   if (tale !== which) { tale = which; $('chaps').replaceChildren(); } story = tales[which] ?? null; clearStage(); wasStorm = false; go('vn', soft);
   try {
-    if (!story) { const r = await fetch(`${BASE}${which}.json?v=11`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
+    if (!story) { const r = await fetch(`${BASE}${which}.json?v=12`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
   } catch {
     const d = make('div', 'open'), again = make('button', 'btn', '다시 불러오기'); again.type = 'button'; again.addEventListener('click', (e) => { e.stopPropagation(); startStory(i, which); });
     d.append(make('h2', '', '이야기를 못 불러왔어요'), make('p', '', '인터넷 연결을 확인하고 다시 눌러 주세요'), again); $('card').className = 'vn__card solid'; $('card').replaceChildren(d); $('box').className = 'vn__box hide'; return;
@@ -463,7 +463,7 @@ document.addEventListener('keydown', (e) => {
 // 기여도가 높은 쪽이 화면을 넓게 차지하고 몸집도 커집니다. 위아래가 같은 순서로 서서 원래 아이와 무너진 자신이 짝을 이룹니다
 const ORDER = ['clau', 'gitcat', 'yuzuha', 'grokie', 'geepy', 'gemmie'];
 const COLS = [7.5, 21.5, 35, 65.5, 79, 92.5], OPEN = [9, 25, 41, 59, 75, 91]; // 밀릴 때는 눈을 피해 양쪽에, 이길 때는 고르게 섭니다
-const BODY = { clau: [1, 1, 2], gitcat: [.94, .92, 3], yuzuha: [.92, .88, 1], grokie: [.98, .86, 1], geepy: [1.02, .84, 2], gemmie: [.95, .62, 3] }; // [널의 키, 원래 키, 앞뒤]
+const BODY = { clau: [1, 1, 2], gitcat: [.94, .92, 3], yuzuha: [.92, .88, 1], grokie: [.98, .86, 1], geepy: [1.02, .84, 2], gemmie: [1.18, .62, 3] }; // [널의 키, 원래 키, 앞뒤]
 const DUO = { clau: [18, 0], grokie: [82, 0], gitcat: [16, 1], yuzuha: [39, 1], gemmie: [61, 1], geepy: [84, 1] }; // 세로 화면: [가로 %, 줄]
 const CREW = {
   clau: ['내가 도와줄게… 이번엔 진짜로', 'o'], yuzuha: ['여러분 이거 진짜 생방송이에요!!', 'o'], gitcat: ['덤벼 버그는 내가 다 잡는다', 'o'],
@@ -492,9 +492,9 @@ function buildUnits() {
   });
 }
 const mixTo = (a, b, t) => a + (b - a) * t;
-const war = new War($('war'), $('strike'), () => ({ units, front: front(), p: shown / 100 }), (what, foe, u, pan, big) => { // 공격 소리와 맞은 쪽의 반응
+const war = new War($('war'), () => ({ units, front: front(), p: shown / 100 }), (what, foe, u, pan, big) => { // 공격 소리와 맞은 쪽의 반응
   if (view !== 'battle' || document.hidden) return;
-  if (what === 'fire') { sound.fx(foe ? 'scratch' : 'whoosh', foe ? .16 : .3, { pan, rate: foe ? .7 : 1.1 }); u.el.classList.remove('lunge'); void u.el.offsetWidth; u.el.style.setProperty('--to', foe ? '9%' : '-9%'); u.el.classList.add('lunge'); return; }
+  if (what === 'fire') { sound.fx('whoosh', .3, { pan, rate: foe ? .7 : 1.1 }); u.el.classList.remove('lunge'); void u.el.offsetWidth; u.el.style.setProperty('--to', foe ? '9%' : '-9%'); u.el.classList.add('lunge'); return; }
   sound.fx('hit', big ? .5 : .28, { pan, rate: .85 + Math.random() * .4 }); u.el.classList.remove('struck'); void u.el.offsetWidth; u.el.classList.add('struck');
   const b = $('battle'), way = foe ? 'pushed' : 'pushing'; b.classList.remove('pushed', 'pushing'); void b.offsetWidth; b.classList.add(way); if (big) { over.noise(130, .35); b.classList.add('jolt'); setTimeout(() => b.classList.remove('jolt'), 420); }
 });
@@ -512,7 +512,7 @@ function placeUnits(full = true) {
       const row = DUO[id][1]; x = DUO[id][0]; h = (foe ? mixTo(13, 33, big) : mixTo(15, 33, big)) * BODY[id][foe ? 0 : 1]; const line = mixTo(l, r, x / 100);
       y = foe ? line - h * (row ? 1.42 : .74) : Math.max(line + 1.5, mixTo(64, 33, big)) + (row ? h * mixTo(.32, .78, big) : 0);
     } else {
-      const k = ORDER.indexOf(id); x = mixTo(COLS[k], OPEN[k], Math.max(0, big * 1.6 - .6)); h = (foe ? mixTo(34, 78, big) : mixTo(33, 80, big)) * BODY[id][foe ? 0 : 1] * fit; const line = mixTo(l, r, x / 100);
+      const k = ORDER.indexOf(id); x = mixTo(COLS[k], OPEN[k], Math.max(0, big * 1.6 - .6)) + (foe ? { geepy: -5, gemmie: -4.5 }[id] ?? 0 : 0); h = (foe ? mixTo(34, 78, big) : mixTo(33, 80, big)) * BODY[id][foe ? 0 : 1] * fit; const line = mixTo(l, r, x / 100);
       y = foe ? line - h * mixTo(.6, .84, big) : Math.max(line + 3, 100 - h * .97);
     }
     st.setProperty('--x', `${x.toFixed(2)}%`); st.setProperty('--y', `${y.toFixed(2)}vh`); st.setProperty('--h', `${h.toFixed(2)}vh`); st.setProperty('--z', u.back ? 0 : tall && DUO[id][1] !== (foe ? 0 : 1) ? z : z + 4); u.depth = foe ? -6 - z * 2 : -8 - z * 3;
@@ -545,9 +545,8 @@ function bakeSky() {
       for (let t = 0; t <= 5; t++) { const q = a + len * t / 5, m = d + (j() - .5) * 9 * k; g.lineTo(cx + Math.cos(q) * m, cy + Math.sin(q) * m * .92); } g.stroke();
     }
     const pen = (pts, z, col, a = 1) => { g.strokeStyle = col; g.lineWidth = z * k; g.globalAlpha = a; for (let q = 0; q < 2; q++) { g.beginPath(); for (const [x, y] of pts) g.lineTo(x + (j() - .5) * 3 * k, y + (j() - .5) * 3 * k); g.stroke(); } g.globalAlpha = 1; };
-    for (let i = 0; i < 9; i++) { // 하늘을 덮은 침공 함대와 그 아래로 떨어지는 붉은 빛기둥
+    for (let i = 0; i < 9; i++) { // 하늘을 덮은 침공 함대
       const x = (i + .3 + r() * .5) / 9 * w, y = h * (.03 + r() * .16), z = h * (.05 + r() * .07), on = l + (rt - l) * x / w; if (on < h * .1) { r(); r(); continue; }
-      g.fillStyle = `rgb(211 18 31 / ${.1 + r() * .1})`; g.beginPath(); g.moveTo(x - z * .3, y); g.lineTo(x + z * .3, y); g.lineTo(x + z * (1.2 + r()), on); g.lineTo(x - z * (.6 + r()), on); g.fill();
       g.fillStyle = '#0b0b0f'; g.beginPath(); g.moveTo(x - z * 1.7, y); g.lineTo(x - z * .5, y - z * .5); g.lineTo(x + z * .6, y - z * .55); g.lineTo(x + z * 1.8, y); g.lineTo(x, y + z * .4); g.fill(); pen([[x - z * 1.7, y], [x - z * .5, y - z * .5], [x + z * .6, y - z * .55], [x + z * 1.8, y], [x, y + z * .4], [x - z * 1.7, y]], 2.4, '#e9e6de', .75); pen([[x - z * 1.1, y - z * .02], [x + z * 1.1, y - z * .04]], 3.4, '#d3121f', .95);
     }
     for (let i = 0, x = -20 * k; x < w; i++) { // 전선 아래: 부서진 도시와 불

@@ -76,7 +76,7 @@ body:not([data-view="battle"]) .top { display: none; } [hidden] { display: none 
 .say.on { transform: translate(-50%, -100%) scale(1); transition: transform .3s steps(5); } .say.null.on { animation: cry .14s steps(2) 5; }
 .typing { position: absolute; z-index: 7; left: max(26px, env(safe-area-inset-left)); top: max(76px, env(safe-area-inset-top)); font: 400 1.5rem/1 var(--hand); color: #c9c8d0; opacity: 0; transition: opacity 1.6s; pointer-events: none; } .typing.on { opacity: .9; }
 
-.war, .strike { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .war { z-index: 2; } .strike { z-index: 6; }
+.war { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .war { z-index: 2; }
 .day { position: absolute; z-index: 7; left: max(24px, env(safe-area-inset-left)); top: max(18px, env(safe-area-inset-top)); padding: 5px 26px 8px; background: repeating-linear-gradient(118deg, rgb(0 0 0 / .28) 0 2px, transparent 2px 8px), var(--red); clip-path: var(--torn); font: 400 1.875rem/1.2 var(--display); rotate: -2deg; animation: alarm 1.5s steps(2) infinite; } .day:empty { display: none; } @keyframes alarm { 50% { filter: brightness(1.45); } }
 /* 침공당하는 동안 화면 가장자리가 경보처럼 붉게 숨을 쉽니다 */
 .peril { position: absolute; z-index: 5; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 60%, transparent 52%, rgb(196 10 22 / .62) 100%); animation: peril 2.3s ease-in-out infinite; } @keyframes peril { 0%, 100% { opacity: .12; } 42% { opacity: .85; } } .won .peril { display: none; }
@@ -86,7 +86,7 @@ body:not([data-view="battle"]) .top { display: none; } [hidden] { display: none 
 /* 엔딩으로 걸어 들어갑니다 */
 .depart #crew .unit { transition: translate 2.3s cubic-bezier(.5, 0, .7, .6), scale 2.3s cubic-bezier(.5, 0, .7, .6), opacity .8s 1.6s; translate: 0 -46vh; scale: .3; opacity: 0; } .depart .eye { transition: scale 1.3s 1.2s cubic-bezier(.7, 0, 1, .6); scale: 16; } .depart .eye__num { transition: opacity .5s .9s; opacity: 0; } .depart :is(.call, .day) { transition: opacity .5s; opacity: 0; } .depart::after { content: ''; position: absolute; inset: 0; z-index: 12; background: #070709; animation: letter .5s 1.95s both; }
 /* 엔딩 뒤의 로비 */
-.peace-sea { position: absolute; inset: 0; z-index: 7; overflow: hidden; display: none; background: #f7f5ef; } .peace .peace-sea { display: block; } .peace :is(.eye, .day, .slash, .war, .ground, .sky, .line, .strike, .typing) { display: none; } .peace-sea .photo__in { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100vw, 177.78vh); } .peace .call { animation: letter 1.2s .3s both; }
+.peace-sea { position: absolute; inset: 0; z-index: 7; overflow: hidden; display: none; background: #f7f5ef; } .peace .peace-sea { display: block; } .peace :is(.eye, .day, .slash, .war, .ground, .sky, .line, .typing) { display: none; } .peace-sea .photo__in { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100vw, 177.78vh); } .peace .call { animation: letter 1.2s .3s both; }
 
 /* ══ 스토리 ══ */
 .vn { --pg: #f4f3ee; --pen: #15151a; --lx: 50%; background: #09090b; cursor: pointer; } .vn.night { --pg: #09090b; --pen: #ececf0; }
