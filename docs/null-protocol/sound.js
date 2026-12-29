@@ -8,9 +8,11 @@ const LOUD = { battle: .5, day: .5, memory: .55, sad: .6, uneasy: .5, dark: .5, 
 export function makeSound(base) {
   let ctx = null, master = null, musicBus = null, wanted = 'none', room2 = null, on = true, hidden = false;
   const files = new Map(), battle = new Audio(); battle.loop = true; battle.preload = 'none'; battle.crossOrigin = 'anonymous'; battle.src = `${base}assets/bgm.mp3`;
+  const raw = new Map(); // 내려받기는 첫 누름 전에도 할 수 있습니다. 미리 받아 두면 누르는 순간 바로 들립니다
+  const grab = (name) => { if (!raw.has(name)) raw.set(name, fetch(`${base}assets/audio/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(`${name} ${r.status}`); return r.arrayBuffer(); })); const p = raw.get(name); p.catch(() => raw.delete(name)); return p; };
   const load = (name) => {
     if (name === 'battle' || name === 'none') return Promise.resolve(null);
-    if (!files.has(name)) files.set(name, fetch(`${base}assets/audio/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(`${name} ${r.status}`); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch(() => { files.delete(name); return null; }));
+    if (!files.has(name)) files.set(name, grab(name).then((b) => { raw.delete(name); return ctx.decodeAudioData(b); }).catch(() => { files.delete(name); return null; }));
     return files.get(name);
   };
   const fade = (g, v, sec) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + sec); };
@@ -28,7 +30,7 @@ export function makeSound(base) {
   /** 음악 바꾸기. 두 곡을 겹치면 박자와 화음이 부딪혀 어색합니다. 앞 곡이 울림만 남기고 사라진 뒤에 다음 곡이 처음부터 조용히 들어옵니다.
       같은 곡으로 금방 돌아오면 끊지 않고 그대로 다시 키웁니다 */
   const OUT = 2.6, GAP = 1.7, IN = 3.4;
-  let current = null, pending = 0; const voices = new Set(); // 울리고 있는 곡들. 물러나는 중인 곡도 여기에 남습니다
+  let current = null, pending = 0, waiting = ''; const voices = new Set(); // 울리고 있는 곡들. 물러나는 중인 곡도 여기에 남습니다
   const glide = (param, v, sec) => { const t = ctx.currentTime; param.cancelScheduledValues(t); param.setValueAtTime(param.value, t); param.setTargetAtTime(v, t, sec / 3.6); };
   function retire(v) { glide(v.gain.gain, 0, OUT); glide(v.cut.frequency, 420, OUT); glide(v.tail.gain, .5, .4); clearTimeout(v.end); v.end = setTimeout(() => { voices.delete(v); try { v.src?.stop(); } catch { /* 이미 멈춘 곡 */ } if (v.name === 'battle') battle.pause(); v.gain.disconnect(); v.tail.disconnect(); }, OUT * 1000 + 1800); }
   function revive(v) { clearTimeout(v.end); if (v.name === 'battle') battle.play().catch(() => { /* 다음 누름에서 다시 시도합니다 */ }); glide(v.gain.gain, LOUD[v.name] ?? .5, 1.8); glide(v.cut.frequency, 18000, 1.8); glide(v.tail.gain, 0, 1.8); }
@@ -37,14 +39,14 @@ export function makeSound(base) {
     if (!ctx) return;
     if (hidden || !on) battle.pause(); else if (current?.name === 'battle') battle.play().catch(() => { /* 다음 누름에서 다시 시도합니다 */ });
     ambience();
-    if ((current?.name ?? 'none') === wanted) return;
-    const mine = ++turn, name = wanted, had = [...voices].some((v) => v.name !== name); clearTimeout(pending);
+    if ((current?.name ?? 'none') === wanted || (waiting === wanted && wanted !== 'none')) return; // 이미 시작을 기다리는 곡이면 건드리지 않습니다
+    waiting = wanted; const mine = ++turn, name = wanted, had = [...voices].some((v) => v.name !== name); clearTimeout(pending);
     if (current) { retire(current); current = null; }
     if (name === 'none') return;
-    const back = [...voices].find((v) => v.name === name); if (back) { current = back; revive(back); return; }
+    const back = [...voices].find((v) => v.name === name); if (back) { waiting = ''; current = back; revive(back); return; }
     const buf = await load(name); if (mine !== turn) return;
     pending = setTimeout(() => {
-      if (mine !== turn) return; const v = chain(name); current = v;
+      if (mine !== turn) return; waiting = ''; const v = chain(name); current = v;
       if (name === 'battle') { if (!battleGain) { battleGain = ctx.createMediaElementSource(battle); } battleGain.disconnect(); battleGain.connect(v.cut); battle.currentTime = 0; battle.play().catch(() => { /* 다음 누름에서 다시 시도합니다 */ }); }
       else { if (!buf) { voices.delete(v); current = null; return; } v.src = ctx.createBufferSource(); v.src.buffer = buf; v.src.loop = true; v.src.playbackRate.value = 1 - grim * .07; wow.connect(v.src.playbackRate); v.src.connect(v.cut); v.src.start(); }
       glide(v.gain.gain, LOUD[name] ?? .5, name === 'battle' ? 1.6 : IN); glide(v.cut.frequency, 18000, name === 'battle' ? 1.2 : IN);
@@ -65,7 +67,7 @@ export function makeSound(base) {
     /** 브라우저는 첫 누름 전까지 소리를 막습니다. 누를 때마다 불러도 됩니다 */
     wake() {
       if (!ctx) { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; ctx = new A(); master = ctx.createGain(); master.gain.value = on ? 1 : 0; musicBus = ctx.createGain(); wire(); for (const n of ['scrawl', 'boom', 'word', 'noise', 'tick', 'tinnitus', 'drone', 'stab', 'gasp', 'hit', 'page', 'msg', 'vib', 'bell', 'impact', 'heart', 'type', 'thud', 'button', 'close', 'send', 'recv', 'key', 'erase', 'whoosh']) load(`s-${n}`); }
-      if (ctx.state === 'suspended' && !hidden) ctx.resume(); apply();
+      if (ctx.state !== 'running' && !hidden) ctx.resume(); apply();
     },
     toggle() { on = !on; if (ctx) { fade(master, on ? 1 : 0, .1); apply(); } },
     pause(v) { hidden = v; if (ctx) { if (v) ctx.suspend(); else ctx.resume(); apply(); } },
@@ -74,6 +76,7 @@ export function makeSound(base) {
     /** 시험용: 지금 울리는 곡과 크기 */
     probe() { return [...voices].map((v) => `${v.name} ${v.gain.gain.value.toFixed(2)}`).concat([...layers].map(([n, l]) => `~${n} ${l.gain.gain.value.toFixed(2)}`)); },
     load(name) { if (ctx) load(name); },
+    prefetch(names) { for (const n of names) grab(n).catch(() => { /* 필요할 때 다시 받습니다 */ }); battle.load(); },
     /** 무너진 정도 0~1. 음악이 늘어진 테이프처럼 느려지고 음이 흔들리며, 말소리와 효과음이 빈방처럼 울립니다 */
     mood(v) { grim = v; if (!ctx) return; const t = ctx.currentTime; room.gain.setTargetAtTime(v * .3, t, .8); wow.gain.setTargetAtTime(v * .022, t, 1.5); current?.src?.playbackRate.setTargetAtTime(1 - v * .07, t, 2); },
     /** 귀가 먹먹해집니다. sec초에 걸쳐 돌아옵니다 */

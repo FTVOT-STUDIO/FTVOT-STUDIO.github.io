@@ -17,8 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/icon.png" type="image/png">
-<link rel="stylesheet" href="./np.css?v=12">
-<script src="./np.js?v=12" type="module"></script>
+<link rel="stylesheet" href="./np.css?v=13">
+<script src="./np.js?v=13" type="module"></script>
 <!--
   Credits
   - 그림, 이야기: © 세구 스튜디오 (FTVOT STUDIO) / 클로와 친구들: https://clau.ocgk123.uk
@@ -30,6 +30,12 @@
 -->
 </head>
 <body data-view="none">
+
+<section class="gate" id="gate" aria-label="입장" hidden>
+  <h2 data-x="NULL PROTOCOL">NULL PROTOCOL</h2>
+  <button class="gate__go" id="gate-go" type="button">눌러서 들어가기</button>
+  <p>소리가 나옵니다</p>
+</section>
 
 <main class="battle" id="battle" inert>
   <canvas class="sky" id="sky" aria-hidden="true"></canvas>

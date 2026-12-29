@@ -1,6 +1,6 @@
-import { makeSound } from './sound.js?v=12';
-import { War } from './war.js?v=12';
-import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=12';
+import { makeSound } from './sound.js?v=13';
+import { War } from './war.js?v=13';
+import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=13';
 
 // 그림과 소리는 GitHub Pages에서 받습니다. ftvot.studio(Cloudflare 무료 경로)는 국내에서 큰 파일이 느립니다.
 const LIVE = location.hostname.endsWith('ftvot.studio');
@@ -91,10 +91,10 @@ function paintSound() { for (const b of document.querySelectorAll('.b-sound')) b
 for (const b of document.querySelectorAll('.b-sound')) b.addEventListener('click', () => { sound.toggle(); store.set('sound', sound.on ? 'on' : 'off'); paintSound(); });
 if (store.get('sound') === 'off') sound.toggle();
 paintSound();
-addEventListener('pointerdown', () => sound.wake(), { capture: true });
-addEventListener('keydown', () => sound.wake(), { capture: true });
+// 휴대폰은 손을 뗄 때(pointerup, click)만 사용자의 누름으로 쳐 주므로 모두 듣습니다
+for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true });
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
-document.addEventListener('click', (e) => { if (e.target.closest('.btn, .go, .vn__bar button, .top button, .chaps button')) sound.fx('button', .5); });
+document.addEventListener('click', (e) => { if (e.target.closest('.btn, .go, .gate__go, .vn__bar button, .top button, .chaps button')) sound.fx('button', .5); });
 function openPanel(panel, from) {
   panel.showModal();
   if (STILL) return;
@@ -108,6 +108,7 @@ const inkSay = new Ink($('bubble'), { weight: 3, rough: 6, hatch: .07, passes: 4
 new Ink($('hud'), { weight: 2.4, rough: 5, hatch: .06 });
 for (const el of document.querySelectorAll('.vn__bar, .top')) new Ink(el, { line: null, rough: 9, hatch: .07, hatchLine: '#fff' });
 for (const el of document.querySelectorAll('.panel')) new Ink(el, { weight: 4, rough: 9, passes: 5, hatch: .06 });
+new Ink($('gate-go'), { weight: 4, rough: 9, passes: 5, hatch: .12 });
 for (const el of document.querySelectorAll('.panel .btn')) new Ink(el, { weight: 2.6, rough: 6, passes: 3, hatch: .08 });
 new Ink($('open-missions'), { fill: '#b80f1a', weight: 4.5, rough: 9, passes: 6, hatch: .34, hatchLine: '#1a0204' });
 
@@ -426,7 +427,7 @@ function leaveStory() {
 async function startStory(i, which = 'story', soft = false) {
   if (tale !== which) { tale = which; $('chaps').replaceChildren(); } story = tales[which] ?? null; clearStage(); wasStorm = false; go('vn', soft);
   try {
-    if (!story) { const r = await fetch(`${BASE}${which}.json?v=12`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
+    if (!story) { const r = await fetch(`${BASE}${which}.json?v=13`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
   } catch {
     const d = make('div', 'open'), again = make('button', 'btn', '다시 불러오기'); again.type = 'button'; again.addEventListener('click', (e) => { e.stopPropagation(); startStory(i, which); });
     d.append(make('h2', '', '이야기를 못 불러왔어요'), make('p', '', '인터넷 연결을 확인하고 다시 눌러 주세요'), again); $('card').className = 'vn__card solid'; $('card').replaceChildren(d); $('box').className = 'vn__box hide'; return;
@@ -492,12 +493,7 @@ function buildUnits() {
   });
 }
 const mixTo = (a, b, t) => a + (b - a) * t;
-const war = new War($('war'), () => ({ units, front: front(), p: shown / 100 }), (what, foe, u, pan, big) => { // 공격 소리와 맞은 쪽의 반응
-  if (view !== 'battle' || document.hidden) return;
-  if (what === 'fire') { sound.fx('whoosh', .3, { pan, rate: foe ? .7 : 1.1 }); u.el.classList.remove('lunge'); void u.el.offsetWidth; u.el.style.setProperty('--to', foe ? '9%' : '-9%'); u.el.classList.add('lunge'); return; }
-  sound.fx('hit', big ? .5 : .28, { pan, rate: .85 + Math.random() * .4 }); u.el.classList.remove('struck'); void u.el.offsetWidth; u.el.classList.add('struck');
-  const b = $('battle'), way = foe ? 'pushed' : 'pushing'; b.classList.remove('pushed', 'pushing'); void b.offsetWidth; b.classList.add(way); if (big) { over.noise(130, .35); b.classList.add('jolt'); setTimeout(() => b.classList.remove('jolt'), 420); }
-});
+const war = new War($('war'), () => ({ units, front: front(), p: shown / 100 }));
 /** 침공이 시작된 날부터 센 날짜(한국 시간) */
 const DAY = Math.max(1, Math.floor((Date.now() - Date.parse('2026-12-29T00:00:00+09:00')) / 864e5) + 1);
 /** 지금 획의 양 끝 높이(vh). 널의 기여도가 높을수록 아래로 내려와 화면을 덮습니다 */
@@ -603,7 +599,7 @@ function layGround(turn = 0) {
 }
 const blit = (el, src) => { if (el.width !== src.width || el.height !== src.height) { el.width = src.width; el.height = src.height; } el.getContext('2d').drawImage(src, 0, 0); };
 function boilBattle() { // 로비는 오래 보는 화면이라 선은 느리게, 전선만 살아 움직입니다
-  frame++; if (peace) { if (frame % 4 === 0) for (const e of calm) e.draw(); return; } if (frame % 2 === 0) war.line(); war.tick(performance.now()); const turn = Math.floor(frame / 5) % 3;
+  frame++; if (peace) { if (frame % 4 === 0) for (const e of calm) e.draw(); return; } if (frame % 2 === 0) war.line(); const turn = Math.floor(frame / 5) % 3;
   if (frame % 5 === 0) { blit($('sky'), SKY[turn]); layGround(turn); for (const [id, src] of [['iris', EYE], ['slash', CUT]]) { const c = $(id); if (c.width) c.getContext('2d').clearRect(0, 0, c.width, c.height); blit(c, src[turn]); } }
   units.forEach((u, i) => { if ((i + frame) % 5 === 0) u.art.draw(); });
   if (frame % 14 === 0) { const live = units.filter((u) => !u.back), u = live[Math.floor(Math.random() * live.length)]; u.art.set(layersOf(u.f, 's')); setTimeout(() => u.art.set(layersOf(u.f, u.mood)), 150); }
@@ -644,7 +640,7 @@ function startBattle(soft = false) {
   setPeace(percent === 0 && shown === 0 && store.get('end') === '1' && seenEnd); layout(); paintMeter(); sound.mood(0);
   if (peace) { sound.music('home'); sound.amb('sea birds'); } else { sound.music('battle'); sound.amb(percent > 0 ? 'war' : 'wind'); war.start(); }
   Promise.all([document.fonts.load("20px 'NP Display'", '클로 친구들NULL'), document.fonts.load("20px 'NP Hand'", '보지 마')]).then(() => { if (view === 'battle' && !peace) { bakeCut(); bakeSky(); } });
-  if (!STILL && !soft && !peace) { const b = $('battle'); b.classList.remove('enter'); void b.offsetWidth; b.classList.add('enter'); setTimeout(() => { if (view !== 'battle') return; over.noise(260, .7); sound.fx('boom', .8); sound.fx('tear', .6); if (percent > 0) sound.fx('alarm', .35); b.classList.add('jolt'); setTimeout(() => b.classList.remove('jolt'), 520); }, 950); setTimeout(() => b.classList.remove('enter'), 2100); }
+  if (!STILL && !soft && !peace) { const b = $('battle'); b.classList.remove('enter'); void b.offsetWidth; b.classList.add('enter'); setTimeout(() => { if (view !== 'battle') return; sound.fx('boom', .8); if (percent > 0) sound.fx('alarm', .4); }, 950); setTimeout(() => b.classList.remove('enter'), 2100); }
   pull(); clearInterval(pullTimer); pullTimer = setInterval(() => { if (!document.hidden) pull(); }, POLL_MS);
 }
 function stopBattle() { clearInterval(pullTimer); war.stop(); }
@@ -679,6 +675,11 @@ $('t-story').addEventListener('click', () => startStory(0));
 // 처음 온 사람은 언제나 스토리부터, 다 봤거나 건너뛴 사람은 대결로
 if (LOCAL) { window.__probe = () => sound.probe(); window.__at = () => at; window.__go = (i) => show(i); window.__tale = (t) => startStory(0, t); } // 시험용
 startBoil();
+// 브라우저는 한 번 누르기 전까지 소리를 막습니다. 그래서 첫 접속의 스토리 표지 말고는 입장 화면에서 한 번 누르게 합니다
 // 주소 끝에 ?preview=ending 을 붙이면 이긴 뒤의 로비부터 엔딩, 엔딩 뒤의 로비까지 미리 볼 수 있습니다(확인용)
-if (PREVIEW) { seenEnd = false; go('battle'); }
-else if (store.get('done')) go('battle'); else startStory(Number(store.get('at')) || 0);
+const last = Number(store.get('at')) || 0;
+sound.prefetch(['s-boom', 's-alarm', 's-scrawl', 's-drone', 's-page', 'a-war', 'a-birds', 'day']);
+if (PREVIEW || store.get('done') || last > 0) {
+  const gate = $('gate'); gate.hidden = false; preloadBattle();
+  gate.addEventListener('click', () => { gate.hidden = true; sound.wake(); if (PREVIEW) { seenEnd = false; go('battle'); } else if (store.get('done')) go('battle'); else startStory(last); over.wipe(1100); sound.fx('scrawl'); }, { once: true });
+} else startStory(0);
