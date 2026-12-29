@@ -1,5 +1,5 @@
-import { makeSound } from './sound.js?v=9';
-import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=9';
+import { makeSound } from './sound.js?v=10';
+import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=10';
 
 // 그림과 소리는 GitHub Pages에서 받습니다. ftvot.studio(Cloudflare 무료 경로)는 국내에서 큰 파일이 느립니다.
 const LIVE = location.hostname.endsWith('ftvot.studio');
@@ -409,7 +409,7 @@ function leaveStory() { pauseAuto(); job?.stop?.(); job = null; clearInterval(ca
 async function startStory(i, which = 'story') {
   if (tale !== which) { tale = which; $('chaps').replaceChildren(); } story = tales[which] ?? null; clearStage(); wasStorm = false; go('vn');
   try {
-    if (!story) { const r = await fetch(`${BASE}${which}.json?v=9`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
+    if (!story) { const r = await fetch(`${BASE}${which}.json?v=10`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
   } catch {
     const d = make('div', 'open'), again = make('button', 'btn', '다시 불러오기'); again.type = 'button'; again.addEventListener('click', (e) => { e.stopPropagation(); startStory(i, which); });
     d.append(make('h2', '', '이야기를 못 불러왔어요'), make('p', '', '인터넷 연결을 확인하고 다시 눌러 주세요'), again); $('card').className = 'vn__card solid'; $('card').replaceChildren(d); $('box').className = 'vn__box hide'; return;
@@ -626,4 +626,6 @@ $('t-story').addEventListener('click', () => startStory(0));
 // 처음 온 사람은 언제나 스토리부터, 다 봤거나 건너뛴 사람은 대결로
 if (LOCAL) { window.__at = () => at; window.__go = (i) => show(i); window.__tale = (t) => startStory(0, t); } // 시험용
 startBoil();
-if (store.get('done')) go('battle'); else startStory(Number(store.get('at')) || 0);
+// 주소 끝에 ?preview=ending 을 붙이면 기여도와 상관없이 엔딩을 미리 볼 수 있습니다(확인용)
+if (new URLSearchParams(location.search).get('preview') === 'ending') startStory(0, 'ending');
+else if (store.get('done')) go('battle'); else startStory(Number(store.get('at')) || 0);
