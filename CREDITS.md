@@ -39,3 +39,10 @@
 
 - 디자인 필터: antislop (MIT) https://github.com/miqdadbadjuber/anti-slop
 - 웹 플랫폼 가이드: Modern Web Guidance (Apache 2.0) https://github.com/GoogleChrome/modern-web-guidance
+
+## 널 프로토콜 대결 사이트 (`docs/null-protocol/`)
+
+- 캐릭터 그림과 이야기: © 세구 스튜디오 (FTVOT STUDIO)
+- 배경음 `assets/bgm.mp3`: "Killing time of ruler", © K'z Art Storage (사용자 제공 파일)
+- Black Han Sans: SIL OFL 1.1, © The Black Han Sans Project Authors, https://github.com/zesstype/Black-Han-Sans
+- Pretendard: SIL OFL 1.1, © Kil Hyung-jin, https://github.com/orioncactus/pretendard

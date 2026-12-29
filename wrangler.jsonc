@@ -5,6 +5,9 @@
   "compatibility_date": "2026-11-01",
   // 호스트별 분기(게임 소개 사이트)를 위한 작은 Worker
   "main": "./worker.js",
+  // 널 프로토콜 기여도 보관소(null-protocol.js). 값을 바꾸려면 Secret NULL_ADMIN_KEY 가 필요합니다
+  "durable_objects": { "bindings": [{ "name": "NULL_PROTOCOL", "class_name": "NullProtocol" }] },
+  "migrations": [{ "tag": "null-protocol-v1", "new_sqlite_classes": ["NullProtocol"] }],
   "assets": {
     // GitHub Pages와 같은 폴더를 그대로 씁니다. 저장소 하나로 두 곳에 배포됩니다
     "directory": "./docs",
