@@ -17,8 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/icon.png" type="image/png">
-<link rel="stylesheet" href="./np.css?v=5">
-<script src="./np.js?v=5" type="module"></script>
+<link rel="stylesheet" href="./np.css?v=7">
+<script src="./np.js?v=7" type="module"></script>
 <!--
   Credits
   - 그림, 이야기: © 세구 스튜디오 (FTVOT STUDIO) / 클로와 친구들: https://clau.ocgk123.uk
@@ -33,13 +33,14 @@
 
 <main class="battle" id="battle" inert>
   <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+  <div class="line" id="foes"></div>
+  <div class="line" id="crew"></div>
+  <canvas class="slash" id="slash" aria-hidden="true"></canvas>
   <section class="eye" id="eye" aria-labelledby="eye-label">
     <canvas id="iris" aria-hidden="true"></canvas>
     <div class="eye__num" id="meter" role="meter" aria-labelledby="eye-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><b id="num">100</b><i>%</i></div>
     <h1 id="eye-label">널 프로토콜 기여도</h1>
   </section>
-  <div class="line" id="crew"></div>
-  <div class="line" id="foes"></div>
   <div class="call">
     <p id="call-text">모두 힘을 모아 0%로 만들어 주세요</p>
     <button class="btn" id="open-missions" type="button">작전 참여</button>

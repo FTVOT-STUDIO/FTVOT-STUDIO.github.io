@@ -1,4 +1,4 @@
-import { makeSound } from './sound.js?v=5';
+import { makeSound } from './sound.js?v=7';
 
 // 그림과 소리는 GitHub Pages에서 받습니다. ftvot.studio(Cloudflare 무료 경로)는 국내에서 큰 파일이 느립니다.
 const LIVE = location.hostname.endsWith('ftvot.studio');
@@ -23,7 +23,7 @@ const sound = makeSound(BASE);
 // ── 그림 ── 받은 그림은 한 번만 풀어 두고 같이 씁니다
 const pics = new Map();
 function pic(name) {
-  if (!pics.has(name)) { const i = new Image(); i.src = `${BASE}assets/c/${name}.webp`; pics.set(name, i.decode().then(() => i, () => null)); }
+  if (!pics.has(name)) { const i = new Image(); pics.set(name, new Promise((ok) => { i.onload = () => ok(i); i.onerror = () => { pics.delete(name); ok(null); }; })); i.src = `${BASE}assets/c/${name}.webp`; }
   return pics.get(name);
 }
 // 자글자글: 그림을 얇은 띠로 잘라 물결만큼 어긋나게 다시 붙입니다. 어긋남 표 4장을 번갈아 써서 펜 선이 떨립니다
@@ -267,7 +267,7 @@ function leaveStory() { pauseAuto(); clearTimeout(typing); typing = 0; store.set
 async function startStory(i) {
   go('vn');
   try {
-    if (!story) { const r = await fetch(`${BASE}story.json?v=5`); if (!r.ok) throw new Error(`story ${r.status}`); story = await r.json(); }
+    if (!story) { const r = await fetch(`${BASE}story.json?v=7`); if (!r.ok) throw new Error(`story ${r.status}`); story = await r.json(); }
   } catch {
     const d = make('div', 'ch'), again = make('button', 'btn', '다시 불러오기'); again.type = 'button'; again.addEventListener('click', (e) => { e.stopPropagation(); startStory(i); });
     d.append(make('h2', '', '이야기를 못 불러왔어요'), make('p', '', '인터넷 연결을 확인하고 다시 눌러 주세요'), again); $('card').className = 'vn__card solid'; $('card').replaceChildren(d); $('box').className = 'vn__box hide'; return;
@@ -300,13 +300,17 @@ document.addEventListener('keydown', (e) => {
   else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button') && !e.repeat) { e.preventDefault(); next(); }
 });
 
-// ── 대결 ── 왼쪽은 클로 친구들, 오른쪽은 널 프로토콜. 바깥이 크고 가운데로 갈수록 작아지는 한 줄입니다. 작은 아이가 앞에 서야 뒷사람 얼굴이 보입니다
-// 넓은 화면: [가로 %, 바닥에서 vh, 키 vh, 시차, 앞뒤]. 세로 화면은 폭이 좁아 두 명씩 세 줄로 섭니다
-const SPOTS = {
-  clau: [[6, -9, 59, -12, 2], [13, 4, 23, -7, 3]], yuzuha: [[16.6, -9, 51, -10, 1], [12, 34, 23, -4, 1]], gitcat: [[24, -8, 46, -8, 3], [35, 32, 22, -4, 1]],
-  geepy: [[31.4, -8, 43, -7, 4], [12, 18.5, 23, -5, 2]], grokie: [[38, -7, 37, -5, 5], [36, 17, 22, -5, 2]], gemmie: [[43.8, -4, 26, -4, 6], [35, 7, 16, -8, 4]],
+// ── 대결 ── 비스듬한 획이 전선입니다. 위는 널 프로토콜, 아래는 클로 친구들이고 기여도가 내려갈수록 획이 위로 밀려 올라갑니다
+// 자리: [가로 %, 키 vh, (세로 화면 전용) 획에서 떨어진 거리 vh, 시차, 앞뒤]
+const FRONT = { wide: [47, 66], tall: [45, 53] }; // 기여도 100%일 때 획의 왼쪽 끝과 오른쪽 끝 높이(vh)
+const TOP = {
+  'n-gemmie': [[7, 47, 0, -6, 3], [17, 20, -17, -5, 3]], 'n-yuzuha': [[20.5, 52, 0, -7, 2], [17, 22, -34, -4, 1]], 'n-geepy': [[34, 53, 0, -6, 1], [50, 22, -38, -4, 1]],
+  'n-grokie': [[66, 58, 0, -7, 1], [83, 21, -18.5, -5, 3]], 'n-gitcat': [[79, 62, 0, -9, 2], [83, 22, -36, -4, 1]], 'n-clau': [[92.5, 68, 0, -12, 3], [50, 25, -27, -6, 2]],
 };
-const NULL_GEMMIE = [[43.8, -7, 36, -4, 6], [35, 5, 22, -8, 4]];
+const LOW = {
+  clau: [[6.5, 63, 0, -14, 2], [17, 22, 2, -7, 2]], gitcat: [[21.5, 55, 0, -10, 3], [17, 22, 18, -8, 4]], yuzuha: [[34.5, 52, 0, -8, 1], [39, 21, 14, -6, 3]],
+  grokie: [[66, 48, 0, -8, 1], [83, 21, 2, -7, 2]], geepy: [[79, 45, 0, -9, 2], [83, 21, 17, -8, 4]], gemmie: [[92, 33, 0, -10, 3], [61, 15, 19, -8, 5]],
+};
 const CREW = {
   clau: ['내가 도와줄게… 이번엔 진짜로', 'o'], yuzuha: ['여러분 이거 진짜 생방송이에요!!', 'o'], gitcat: ['덤벼 버그는 내가 다 잡는다', 'o'],
   geepy: ['니가 온 순간 이론상 이긴 거야', 'd'], grokie: ['...귀찮게 진짜 빨리 끝내자', 'd'], gemmie: ['저거 뭐야?? 나 무서운데 조금 신나!!', 'o'],
@@ -334,10 +338,19 @@ function buildUnits() {
     hit.type = 'button'; hit.setAttribute('aria-label', `${dark(f) ? '널 ' : ''}${KO[idOf(f)]}`); hit.addEventListener('click', () => speak(u, say)); u.el.append(hit); layersOf(f, 's').forEach(pic);
   });
 }
-function placeUnits() {
+const mixTo = (a, b, t) => a + (b - a) * t;
+/** 지금 획의 양 끝 높이(vh) */
+function front() { const [l, r] = FRONT[wide.matches ? 'wide' : 'tall'], q = 1 - shown / 100; return [l - q * (r + 6), r - q * (r + 6)]; }
+/** full이면 그림을 새 크기로 다시 굽습니다. 숫자가 굴러가는 동안에는 자리만 옮깁니다 */
+function placeUnits(full = true) {
+  const k = wide.matches ? 0 : 1, fit = k ? 1 : Math.min(1.1, Math.max(.6, innerWidth / innerHeight / 1.6)), [l, r] = front(), [l0, r0] = FRONT[k ? 'tall' : 'wide'], q = 1 - shown / 100;
+  const box = $('battle').style; box.setProperty('--l', `${l}vh`); box.setProperty('--r', `${r}vh`);
+  const eye = k ? 13 : 15.5; box.setProperty('--eye', `${Math.max(eye + 2, (l + r) / 2)}vh`);
   for (const u of units) {
-    const p = (u.f === 'n-gemmie' ? NULL_GEMMIE : SPOTS[idOf(u.f)])[wide.matches ? 0 : 1], s = u.el.style;
-    s.setProperty('--x', `${dark(u.f) ? 100 - p[0] : p[0]}%`); s.setProperty('--y', `${p[1]}vh`); s.setProperty('--h', `${p[2]}vh`); s.setProperty('--z', u.back ? 0 : p[4]); u.depth = p[3]; u.art.bake(); u.art.draw();
+    const foe = dark(u.f), [x, tall, off, depth, z] = (foe ? TOP : LOW)[u.f][k], at = x / 100, grow = foe ? 1 : 1 + q * (k ? .2 : .1), h = tall * fit * grow, s = u.el.style;
+    const start = mixTo(l0, r0, at), y = foe ? mixTo(l, r, at) + (k ? off : -h * .64) : mixTo(start + (k ? off : 1.5), k ? start + off - 14 : 99 - h * .97, q);
+    s.setProperty('--x', `${x}%`); s.setProperty('--y', `${y.toFixed(2)}vh`); s.setProperty('--h', `${h.toFixed(2)}vh`); s.setProperty('--z', u.back ? 0 : z); u.depth = depth;
+    if (full) { u.art.bake(); u.art.draw(); }
   }
 }
 let bubbleTimer = 0;
@@ -350,16 +363,16 @@ function speak(u, text) {
   [...text].forEach((ch, k) => { if (/[가-힣]/.test(ch) && k < 14) setTimeout(() => sound.blip(idOf(u.f), dark(u.f), k), k * 60); });
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => b.classList.remove('on'), 2800);
 }
-// 하늘: 눈을 둘러싼 펜 낙서. 왼쪽은 파랑, 오른쪽은 빨강이고 기여도가 내려간 만큼 파랑이 오른쪽으로 번집니다
-const SKY = [make('canvas'), make('canvas'), make('canvas')], EYE = [make('canvas'), make('canvas'), make('canvas')];
+// 하늘: 눈을 둘러싼 펜 낙서. 획 위쪽은 빨강, 아래쪽은 파랑입니다
+const SKY = [make('canvas'), make('canvas'), make('canvas')], EYE = [make('canvas'), make('canvas'), make('canvas')], CUT = [make('canvas'), make('canvas'), make('canvas')];
 let percent = 100, shown = 100, frame = 0;
 function bakeSky() {
   const k = Math.min(devicePixelRatio, 1.25), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k), e = $('eye').getBoundingClientRect(), cx = (e.left + e.width / 2) * k, cy = (e.top + e.height / 2) * k, R = e.width / 2 * k, far = Math.hypot(w, h) * .75;
-  const blue = .44 + .56 * (1 - shown / 100);
+  const [l, rt] = front().map((v) => v / 100 * h);
   SKY.forEach((c, f) => {
     c.width = w; c.height = h; const g = c.getContext('2d'), r = seeded(77), j = seeded(900 + f); g.fillStyle = '#070709'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
     for (let i = 0; i < 1500; i++) { // 눈을 따라 도는 획
-      const a = r() * Math.PI * 2, d = R * 1.04 + (far - R) * r() ** 1.5, len = .1 + r() * .35, off = Math.abs(Math.atan2(Math.sin(a + len / 2 - Math.PI), Math.cos(a + len / 2 - Math.PI))) / Math.PI, on = off < blue, deep = r(), fade = Math.max(.1, 1 - d / far);
+      const a = r() * Math.PI * 2, d = R * 1.04 + (far - R) * r() ** 1.5, len = .1 + r() * .35, mx = cx + Math.cos(a + len / 2) * d, my = cy + Math.sin(a + len / 2) * d * .92, on = my > l + (rt - l) * mx / w, deep = r(), fade = Math.max(.1, 1 - d / far);
       g.strokeStyle = on ? `hsl(${222 + deep * 14} 85% ${12 + deep * 26 * fade}% / .62)` : `hsl(${350 + deep * 8} 88% ${10 + deep * 24 * fade}% / .62)`;
       g.lineWidth = (1.5 + r() * 5.5) * k; g.beginPath();
       for (let t = 0; t <= 5; t++) { const q = a + len * t / 5, m = d + (j() - .5) * 9 * k; g.lineTo(cx + Math.cos(q) * m, cy + Math.sin(q) * m * .92); } g.stroke();
@@ -368,6 +381,15 @@ function bakeSky() {
       const low = i % 5 < 3, x = r() * w, y = low ? h - Math.abs(r() + r() - 1) * h * .3 : r() * h * .16 * (r() < .5 ? 1 : .4), z = (26 + r() * 80) * k; g.strokeStyle = `rgb(4 4 6 / ${.55 + r() * .4})`; g.lineWidth = (3 + r() * 9) * k; g.beginPath();
       for (let t = 0; t < 7; t++) g.lineTo(x + (r() - .5) * z * 2 + (j() - .5) * 5, y + (r() - .5) * z + (j() - .5) * 5); g.stroke();
     }
+  });
+}
+/** 전선: 두꺼운 펜으로 여러 번 덧그은 획 */
+function bakeCut() {
+  const k = Math.min(devicePixelRatio, 1.5), w = Math.round(innerWidth * k), h = Math.round(innerHeight * k), [l, rt] = front().map((v) => v / 100 * h);
+  CUT.forEach((c, f) => {
+    c.width = w; c.height = h; const g = c.getContext('2d'), r = seeded(63), j = seeded(520 + f); g.lineCap = 'round'; g.lineJoin = 'round';
+    const pen = (col, wide, spread, n) => { g.strokeStyle = col; for (let i = 0; i < n; i++) { const a = (r() - .5) * spread * k, b = (r() - .5) * spread * k; g.lineWidth = wide * k * (.6 + r() * .7); g.beginPath(); for (let t = -1; t <= 41; t++) g.lineTo(t / 40 * w, l + (rt - l) * t / 40 + a + (b - a) * t / 40 + (j() - .5) * 5 * k); g.stroke(); } };
+    pen('#f1f0ec', 11, 26, 5); pen('#060608', 9, 15, 6); pen('#f1f0ec', 2.4, 34, 3);
   });
 }
 /** 홍채: 안쪽으로 뻗친 털 같은 획. 빨간 몫이 곧 기여도입니다 */
@@ -386,13 +408,14 @@ function bakeEye() {
 const blit = (el, src) => { if (el.width !== src.width || el.height !== src.height) { el.width = src.width; el.height = src.height; } el.getContext('2d').drawImage(src, 0, 0); };
 function boilBattle() {
   frame++;
-  if (frame % 2 === 0) { blit($('sky'), SKY[frame / 2 % 3]); const c = $('iris'); if (c.width) c.getContext('2d').clearRect(0, 0, c.width, c.height); blit(c, EYE[frame / 2 % 3]); }
+  if (frame % 2 === 0) { blit($('sky'), SKY[frame / 2 % 3]); const c = $('iris'); if (c.width) c.getContext('2d').clearRect(0, 0, c.width, c.height); blit(c, EYE[frame / 2 % 3]); const t = $('slash'); if (t.width) t.getContext('2d').clearRect(0, 0, t.width, t.height); blit(t, CUT[frame / 2 % 3]); }
   units.forEach((u, i) => { if ((i + frame) % 2 === 0) u.art.draw(); }); // 절반씩 나눠 그려 부담을 줄입니다
   if (frame % 11 === 0) { const live = units.filter((u) => !u.back), u = live[Math.floor(Math.random() * live.length)]; u.art.set(layersOf(u.f, 's')); setTimeout(() => u.art.set(layersOf(u.f, u.mood)), 150); }
 }
 function paintMeter() {
   $('num').textContent = shown < 10 && shown > 0 ? Math.max(.1, shown).toFixed(1) : String(Math.ceil(shown - .001)); $('meter').setAttribute('aria-valuenow', percent);
   const won = percent === 0 && shown === 0; $('battle').classList.toggle('won', won); $('foes').inert = won;
+  if (won) for (const u of units) if (!dark(u.f)) u.mood = 'h';
   $('call-text').textContent = won ? '널 프로토콜이 멈췄습니다' : '모두 힘을 모아 0%로 만들어 주세요';
 }
 let roll = 0;
@@ -400,7 +423,7 @@ function setPercent(v) {
   percent = v; cancelAnimationFrame(roll);
   const from = shown, t0 = performance.now(), ms = STILL ? 0 : 1500; let last = 0;
   if (from === v) return paintMeter();
-  const tick = (t) => { const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1; shown = p === 1 ? v : from + (v - from) * (1 - (1 - p) ** 4); paintMeter(); if (p < 1) { if (t - last > 90) { last = t; bakeEye(); } roll = requestAnimationFrame(tick); } else { bakeEye(); bakeSky(); frame = 1; boilBattle(); } };
+  const tick = (t) => { const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1; shown = p === 1 ? v : from + (v - from) * (1 - (1 - p) ** 4); paintMeter(); if (p < 1) { if (t - last > 90) { last = t; bakeEye(); bakeCut(); placeUnits(false); blit($('iris'), EYE[0]); $('slash').getContext('2d').clearRect(0, 0, $('slash').width, $('slash').height); blit($('slash'), CUT[0]); } roll = requestAnimationFrame(tick); } else layout(); };
   roll = requestAnimationFrame(tick);
 }
 async function pull() {
@@ -412,7 +435,7 @@ async function pull() {
   } catch { /* 연결이 끊기면 마지막 값을 그대로 보여 주고, 다음 차례에 다시 묻습니다 */ }
 }
 let pullTimer = 0;
-function layout() { placeUnits(); bakeSky(); bakeEye(); blit($('sky'), SKY[0]); blit($('iris'), EYE[0]); }
+function layout() { placeUnits(); bakeSky(); bakeEye(); bakeCut(); frame = 1; boilBattle(); }
 function startBattle() {
   if (!units.length) buildUnits();
   layout(); paintMeter(); sound.music('battle'); pull(); clearInterval(pullTimer); pullTimer = setInterval(() => { if (!document.hidden) pull(); }, POLL_MS);
