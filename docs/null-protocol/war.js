@@ -1,5 +1,5 @@
 // 로비의 전투: 전선에서 뻗어 내려오는 잉크 발톱, 밀어 올리는 색 불꽃. 모두 손그림 획입니다
-import { seeded } from './ink.js?v=13';
+import { seeded } from './ink.js?v=14';
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HUE = { clau: '#f0774f', geepy: '#2fc9bb', gemmie: '#6d86ff', grokie: '#d6d6e2', gitcat: '#34c973', yuzuha: '#ff4a97' };
 export class War {

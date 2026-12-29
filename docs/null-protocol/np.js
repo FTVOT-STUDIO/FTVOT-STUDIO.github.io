@@ -1,6 +1,6 @@
-import { makeSound } from './sound.js?v=13';
-import { War } from './war.js?v=13';
-import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=13';
+import { makeSound } from './sound.js?v=14';
+import { War } from './war.js?v=14';
+import { Ink, Scrawl, boilInk, crayon, seeded } from './ink.js?v=14';
 
 // 그림과 소리는 GitHub Pages에서 받습니다. ftvot.studio(Cloudflare 무료 경로)는 국내에서 큰 파일이 느립니다.
 const LIVE = location.hostname.endsWith('ftvot.studio');
@@ -78,12 +78,13 @@ const layersOf = (f, face) => [f, ...(face ? [`${f}-${face}`] : [])];
 const views = { vn: $('vn'), battle: $('battle') };
 let view = '';
 const over = new Scrawl($('over')), scrawl = new Scrawl($('scrawl')); // over는 모든 화면 위, scrawl은 스토리 그림 위(대사 상자 아래)
+let merged = false; // 스토리의 마지막 장면 뒤에 로비가 이미 펼쳐져 있는 상태
 function go(next, soft = false) {
   if (next === view) return;
   const from = views[view], to = views[next];
   view = next; to.inert = false; document.body.dataset.view = next;
   if (from) { from.inert = true; if (!soft) { over.wipe(1300); sound.fx('scrawl'); sound.fx('boom', .7); } if (from === views.vn) clearStage(); }
-  if (next === 'battle') startBattle(soft); else stopBattle();
+  if (next === 'battle') { if (!merged) startBattle(soft); merged = false; document.body.classList.remove('merge'); $('battle').classList.remove('dawn'); } else stopBattle();
 }
 
 // ── 소리 단추, 창 ──
@@ -182,7 +183,7 @@ function startBoil() {
   setInterval(() => { // 평소에는 느리게, 무너진 장면에서만 빠르게 떨립니다
     if (document.hidden) return; tickN++;
     if (storm || view === 'battle' ? tickN % 3 === 0 : tickN % 6 === 0) boilInk();
-    if (view === 'battle') return boilBattle();
+    if (view === 'battle' || merged) { boilBattle(); if (view === 'battle') return; }
     if (tickN % (storm ? 2 : 6) === 0) scrawl.boil();
     if (storm || tickN % 4 === 0) for (const a of actors.values()) a.art.draw();
     if (storm || tickN % 3 === 0) for (const e of extras) e.draw();
@@ -334,7 +335,7 @@ function stagecraft(b, before, s, lead, solid, night, i) {
   if (storm && !wasStorm) { sound.fx('drone', .8); scrawl.noise(420, .7); } wasStorm = storm;
   if (b.t === 'card' && i > 0) { over.wipe(700); sound.fx('scrawl', .9); setTimeout(() => sound.fx('boom', .6), 330); }
   if (b.t === 'big') { sound.duck(4.5, .9); sound.fx('drone', .6); if (night || s.drain >= 45) { sound.fx('heart', 1); sound.fx('scrawl', .5); } }
-  if (b.t === 'logo') { flash(); over.noise(900, 1); over.slash('#d3121f', 900, 3); for (const n of ['boom', 'stab', 'glitch', 'tear']) sound.fx(n, .85); $('vn').classList.add('shake'); }
+  if (b.t === 'logo') { over.noise(420, .8); sound.fx('boom', .95); sound.fx('stab', .6); }
   if (b.fx === 'heart') { sound.fx('heart', 1.5); sound.duck(3.4, .9); }
   if (b.fx === 'close') { sound.duck(night ? 5 : 3, night ? 1 : .8); sound.fx(night ? 'tinnitus' : 'warp', night ? .5 : .4); if (night) sound.fx('gasp', .7); }
   if (b.fx === 'zoom') sound.fx('drone', .55);
@@ -354,7 +355,7 @@ function show(i, quiet = false) {
   const before = story.beats[i - 1], b = story.beats[i], s = stateAt(i), talk = ['s', 'n', 'big'].includes(b.t), solid = ['card', 'reveal', 'logo', 'photo'].includes(b.t), vn = $('vn'), box = $('box'), night = !PAPER.has(s.bg);
   storm = !solid && s.drain >= 60 && (night || s.drain >= 70);
   if (b.bg || b.t === 'card') $('echo').replaceChildren();
-  paintBg(s.bg, s.bgm === 'memory' || s.bg === 'dark'); sound.music(b.t === 'reveal' || b.t === 'logo' ? 'none' : b.t === 'photo' ? 'home' : s.bgm); sound.amb(solid ? (b.t === 'photo' ? 'sea' : '') : s.amb);
+  paintBg(s.bg, s.bgm === 'memory' || s.bg === 'dark'); merge(b.t === 'logo'); sound.music(b.t === 'logo' ? 'battle' : b.t === 'reveal' ? 'none' : b.t === 'photo' ? 'home' : s.bgm); sound.amb(solid ? (b.t === 'photo' ? 'sea' : b.t === 'logo' ? 'war' : '') : s.amb);
   if (!quiet && b.sfx) sound.fx(b.sfx);
   if (night && s.drain >= 65 && !quiet) echo(before);
   LOOK.want = night && s.drain >= 80 && !solid && b.t !== 'phone' ? 1 : 0; LOOK.n = s.drain >= 88 ? 8 : 5;
@@ -409,13 +410,30 @@ function preload(i) {
   }
 }
 function next() {
-  if (!story || view !== 'vn') return;
+  if (!story || view !== 'vn' || settling) return;
   if (job) return job.skip();
   if (at + 1 < story.beats.length) return show(at + 1);
   leaveStory();
 }
 let seenEnd = store.get('end') === '1';
+/** 마지막 장면: 방금 정체를 드러낸 여섯이 이미 로비의 자기 자리에 서 있습니다. 나머지(친구들, 전선, 눈)는 아직 숨겨 둡니다 */
+function merge(on) {
+  on = on && percent > 0; if (on === merged) return; merged = on; document.body.classList.toggle('merge', on); $('battle').classList.toggle('dawn', on);
+  if (on) startBattle(true); else stopBattle();
+}
+/** 로고가 줄어들어 전선 띠의 글씨 자리로 들어가고, 띠가 그어지며 친구들과 눈이 나타납니다. 화면은 한 번도 끊기지 않습니다 */
+let settling = false;
+function settle() {
+  if (settling) return; settling = true; const h = document.querySelector('.logo h2'), sub = document.querySelector('.logo p'), done = () => { settling = false; go('battle', true); };
+  $('battle').classList.remove('dawn'); sound.fx('tear', .6); setTimeout(() => sound.fx('boom', .7), 900); if (STILL || !h) return done();
+  sub?.animate({ opacity: [1, 0] }, { duration: 350, fill: 'forwards' }); $('vn').classList.add('handoff');
+  const q = h.getBoundingClientRect(), [l, rt] = front(), size = parseFloat(getComputedStyle(h).fontSize), W = innerWidth, H = innerHeight, tilt = Math.atan2((rt - l) / 100 * H, W); let x = W / 2, y = (l + rt) / 200 * H, z = .1;
+  if (wide.matches) { z = H * .027 * 1.75 / size; const back = H * .36 + q.width * z / 2; x -= Math.cos(tilt) * back; y -= Math.sin(tilt) * back; }
+  h.animate([{ transform: 'none', color: '#f4f2ed' }, { transform: `translate(${x - q.left - q.width / 2}px, ${y - q.top - q.height / 2}px) rotate(${tilt}rad) scale(${z})`, color: '#b80f1a', opacity: 1, offset: .92 }, { transform: `translate(${x - q.left - q.width / 2}px, ${y - q.top - q.height / 2}px) rotate(${tilt}rad) scale(${z})`, color: '#b80f1a', opacity: 0 }], { duration: 1250, easing: 'cubic-bezier(.65, 0, .2, 1)', fill: 'forwards' });
+  setTimeout(done, 1900);
+}
 function leaveStory() {
+  if (merged && story?.beats[at]?.t === 'logo') { pauseAuto(); clearInterval(callTimer); store.set('done', '1'); store.set('at', 0); return settle(); }
   pauseAuto(); job?.stop?.(); job = null; clearInterval(callTimer); wall('');
   if (tale === 'story') { sound.amb(''); store.set('done', '1'); store.set('at', 0); return go('battle'); }
   store.set('end', '1'); seenEnd = true; const shot = document.querySelector('.photo__in'), card = shot?.closest('.photo'); if (!card || STILL) return go('battle');
@@ -427,7 +445,7 @@ function leaveStory() {
 async function startStory(i, which = 'story', soft = false) {
   if (tale !== which) { tale = which; $('chaps').replaceChildren(); } story = tales[which] ?? null; clearStage(); wasStorm = false; go('vn', soft);
   try {
-    if (!story) { const r = await fetch(`${BASE}${which}.json?v=13`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
+    if (!story) { const r = await fetch(`${BASE}${which}.json?v=14`); if (!r.ok) throw new Error(`story ${r.status}`); story = tales[which] = await r.json(); }
   } catch {
     const d = make('div', 'open'), again = make('button', 'btn', '다시 불러오기'); again.type = 'button'; again.addEventListener('click', (e) => { e.stopPropagation(); startStory(i, which); });
     d.append(make('h2', '', '이야기를 못 불러왔어요'), make('p', '', '인터넷 연결을 확인하고 다시 눌러 주세요'), again); $('card').className = 'vn__card solid'; $('card').replaceChildren(d); $('box').className = 'vn__box hide'; return;
@@ -639,7 +657,7 @@ function startBattle(soft = false) {
   if (PREVIEW) { percent = shown = 0; }
   setPeace(percent === 0 && shown === 0 && store.get('end') === '1' && seenEnd); layout(); paintMeter(); sound.mood(0);
   if (peace) { sound.music('home'); sound.amb('sea birds'); } else { sound.music('battle'); sound.amb(percent > 0 ? 'war' : 'wind'); war.start(); }
-  Promise.all([document.fonts.load("20px 'NP Display'", '클로 친구들NULL'), document.fonts.load("20px 'NP Hand'", '보지 마')]).then(() => { if (view === 'battle' && !peace) { bakeCut(); bakeSky(); } });
+  Promise.all([document.fonts.load("20px 'NP Display'", '클로 친구들NULL'), document.fonts.load("20px 'NP Hand'", '보지 마')]).then(() => { if ((view === 'battle' || merged) && !peace) { bakeCut(); bakeSky(); } });
   if (!STILL && !soft && !peace) { const b = $('battle'); b.classList.remove('enter'); void b.offsetWidth; b.classList.add('enter'); setTimeout(() => { if (view !== 'battle') return; sound.fx('boom', .8); if (percent > 0) sound.fx('alarm', .4); }, 950); setTimeout(() => b.classList.remove('enter'), 2100); }
   pull(); clearInterval(pullTimer); pullTimer = setInterval(() => { if (!document.hidden) pull(); }, POLL_MS);
 }
@@ -663,7 +681,7 @@ if (!STILL) setInterval(() => {
 const TITLE = document.title;
 document.addEventListener('visibilitychange', () => { document.title = document.hidden ? '우리 바다 언제 가냐' : TITLE; });
 let sizing = 0;
-addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => { if (view === 'battle') layout(); else for (const a of actors.values()) { a.art.bake(); a.art.draw(); } }, 120); });
+addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => { if (view === 'battle' || merged) layout(); else for (const a of actors.values()) { a.art.bake(); a.art.draw(); } }, 120); });
 if (!STILL && matchMedia('(hover: hover)').matches) $('battle').addEventListener('pointermove', (e) => {
   const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
   for (const u of units) { u.el.style.setProperty('--px', `${(x * u.depth).toFixed(1)}px`); u.el.style.setProperty('--py', `${(y * u.depth * .4).toFixed(1)}px`); }
