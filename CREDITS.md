@@ -43,6 +43,8 @@
 ## 널 프로토콜 대결 사이트 (`docs/null-protocol/`)
 
 - 캐릭터 그림과 이야기: © 세구 스튜디오 (FTVOT STUDIO)
-- 배경음 `assets/bgm.mp3`: "Killing time of ruler", © K'z Art Storage (사용자 제공 파일)
+- 대결 화면 배경음 `assets/bgm.mp3`: "Killing time of ruler", © K'z Art Storage (사용자 제공 파일)
+- 스토리 음악과 효과음 `assets/audio/`: 직접 제작(`tools/null-protocol/build_audio.py`). 악기 소리는 FluidR3 GM SoundFont, MIT, © Frank Wen
 - Black Han Sans: SIL OFL 1.1, © The Black Han Sans Project Authors, https://github.com/zesstype/Black-Han-Sans
-- Pretendard: SIL OFL 1.1, © Kil Hyung-jin, https://github.com/orioncactus/pretendard
+- Gaegu: SIL OFL 1.1, © JIKJI SOFT, https://fonts.google.com/specimen/Gaegu
+- ONE Mobile POP: © ONESTORE, https://www.onestorecorp.com

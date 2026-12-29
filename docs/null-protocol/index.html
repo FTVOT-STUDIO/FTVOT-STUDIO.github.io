@@ -3,89 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NULL PROTOCOL: 클로 친구들 대 널 프로토콜</title>
+<title>클로 친구들 대 널 프로토콜</title>
 <meta name="description" content="널 프로토콜이 클로 친구들의 세계를 침공했습니다. 모두 힘을 모아 기여도를 100%에서 0%로 만들어 주세요.">
-<meta name="theme-color" content="#0a0a0d">
+<meta name="theme-color" content="#09090b">
 <link rel="canonical" href="https://nullprotocol.ftvot.studio/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://nullprotocol.ftvot.studio/">
 <meta property="og:title" content="NULL PROTOCOL">
-<meta property="og:description" content="어째서 너희만 그곳에 도착한 거야? 널 프로토콜의 기여도를 0%로 만들어 주세요.">
+<meta property="og:description" content="어째서 너희만 그곳에 도착한 거야?">
 <meta property="og:image" content="https://ftvot-studio.github.io/null-protocol/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/icon.png" type="image/png">
-<link rel="stylesheet" href="./np.css">
-<script src="./np.js" type="module"></script>
+<link rel="stylesheet" href="./np.css?v=4">
+<script src="./np.js?v=4" type="module"></script>
 <!--
   Credits
   - 그림, 이야기: © 세구 스튜디오 (FTVOT STUDIO) / 클로와 친구들: https://clau.ocgk123.uk
-  - 배경음: "Killing time of ruler" © K'z Art Storage
+  - 대결 화면 배경음: "Killing time of ruler" © K'z Art Storage
+  - 스토리 음악, 효과음: 직접 제작. 악기 소리는 FluidR3 GM SoundFont (MIT) © Frank Wen
   - Black Han Sans (SIL OFL 1.1) © The Black Han Sans Project Authors: https://github.com/zesstype/Black-Han-Sans
-  - Pretendard (SIL OFL 1.1) © Kil Hyung-jin: https://github.com/orioncactus/pretendard
+  - Gaegu (SIL OFL 1.1) © JIKJI SOFT: https://fonts.google.com/specimen/Gaegu
+  - ONE Mobile POP © ONESTORE: https://www.onestorecorp.com
 -->
 </head>
-<body data-view="gate">
+<body data-view="none">
 
 <main class="battle" id="battle" inert>
   <canvas class="sky" id="sky" aria-hidden="true"></canvas>
-  <div class="ground" aria-hidden="true"></div>
-  <div class="foes" id="foes"></div>
-  <section class="eye" aria-labelledby="eye-label">
-    <svg viewBox="0 0 400 400" aria-hidden="true">
-      <circle class="eye__edge" cx="200" cy="200" r="192"/>
-      <circle class="eye__track" cx="200" cy="200" r="168" pathLength="100"/>
-      <circle class="eye__arc" id="arc" cx="200" cy="200" r="168" pathLength="100"/>
-      <path class="eye__iris" id="iris"/>
-    </svg>
+  <section class="eye" id="eye" aria-labelledby="eye-label">
+    <canvas id="iris" aria-hidden="true"></canvas>
     <div class="eye__num" id="meter" role="meter" aria-labelledby="eye-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><b id="num">100</b><i>%</i></div>
     <h1 id="eye-label">널 프로토콜 기여도</h1>
   </section>
-  <div class="crew" id="crew"></div>
+  <div class="line" id="crew"></div>
+  <div class="line" id="foes"></div>
   <div class="call">
     <p id="call-text">모두 힘을 모아 0%로 만들어 주세요</p>
-    <button class="btn btn--main" id="open-missions" type="button">작전 참여</button>
+    <button class="btn" id="open-missions" type="button">작전 참여</button>
   </div>
-  <p class="bubble" id="bubble" role="status"></p>
+  <p class="typing" id="typing" aria-hidden="true">그로키 님이 입력하고 있어요...</p>
+  <p class="say" id="bubble" role="status"></p>
 </main>
 
 <section class="vn" id="vn" aria-label="스토리" inert>
-  <div class="vn__bg" id="bg" aria-hidden="true"></div>
-  <div class="vn__stage" id="stage" aria-hidden="true"></div>
+  <div class="vn__cam" id="cam">
+    <div class="vn__bg" id="bg" aria-hidden="true"></div>
+    <div class="echo" id="echo" aria-hidden="true"></div>
+    <canvas class="gaze" id="gaze" aria-hidden="true"></canvas>
+    <div class="vn__stage" id="stage" aria-hidden="true"></div>
+  </div>
+  <div class="vn__veil" id="veil" aria-hidden="true"></div>
   <div class="vn__card" id="card"></div>
   <div class="vn__box" id="box">
     <p class="vn__who" id="who"></p>
     <p class="vn__text" id="text" aria-hidden="true"></p>
-    <p class="sr" id="live" aria-live="polite"></p>
-    <button class="vn__next" id="next" type="button" aria-label="다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-8 10z"/></svg></button>
+    <button class="vn__next" id="next" type="button" aria-label="다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5 12 16l7-7.5"/></svg></button>
   </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+  <button class="btn vn__skip" id="b-skip" type="button">건너뛰기</button>
   <div class="vn__bar">
     <span class="vn__prog" aria-hidden="true"><i id="prog"></i></span>
     <button type="button" id="b-auto" aria-pressed="false">자동</button>
     <button type="button" id="b-log">기록</button>
     <button type="button" id="b-chap">챕터</button>
-    <button type="button" id="b-skip">건너뛰기</button>
+    <button type="button" class="b-sound" aria-pressed="true">소리</button>
   </div>
-</section>
-
-<section class="gate" id="gate">
-  <div class="gate__in">
-    <p class="gate__name">NULL<br>PROTOCOL</p>
-    <p class="gate__line">어째서 너희만 그곳에 도착한 거야?</p>
-    <div class="gate__btns">
-      <button class="btn btn--main" id="g-story" type="button">이야기 보기</button>
-      <button class="btn" id="g-battle" type="button">바로 대결로</button>
-    </div>
-    <p class="gate__note">이 이야기는 사이버불링과 스토킹, 깊은 무력감을 다룹니다. 소리가 나옵니다.</p>
-  </div>
-  <img class="gate__art" id="gate-art" alt="">
 </section>
 
 <nav class="top" aria-label="메뉴">
   <button type="button" id="t-story">스토리</button>
-  <button type="button" id="t-sound" aria-pressed="true">소리 켜짐</button>
+  <button type="button" class="b-sound" aria-pressed="true">소리</button>
 </nav>
 
 <dialog class="panel" id="p-missions" aria-labelledby="pm-h">
@@ -98,7 +88,7 @@
   <ol class="chaps" id="chaps"></ol>
   <button class="btn" type="button" data-close>닫기</button>
 </dialog>
-<dialog class="panel panel--log" id="p-log" aria-labelledby="pl-h">
+<dialog class="panel" id="p-log" aria-labelledby="pl-h">
   <h2 id="pl-h">지난 대사</h2>
   <div class="loglist" id="loglist" tabindex="0"></div>
   <button class="btn" type="button" data-close>닫기</button>

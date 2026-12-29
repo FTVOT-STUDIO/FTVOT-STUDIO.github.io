@@ -1,0 +1,73 @@
+"""스토리 음악과 효과음. 모두 직접 작곡하고 합성했습니다(악기 소리: FluidR3 GM, MIT).
+여섯 곡이 '바다 약속' 선율 하나를 나눠 씁니다. 처음엔 온전하다가 이야기가 무너질수록 느려지고 어긋납니다."""
+import mido, subprocess, sys, os, numpy as np, wave
+OUT, SF = sys.argv[1], '/usr/share/sounds/sf2/FluidR3_GM.sf2'; SR = 44100; TPB = 480
+os.makedirs(OUT, exist_ok=True); rng = np.random.default_rng(5)
+MOTIF = [(76, 1), (79, .5), (81, 1.5), (79, 1), (76, 1), (74, .5), (72, 1.5), (74, 1), (76, 1), (79, .5), (84, 1.5), (83, 1), (81, 1), (79, 3)]  # 16박
+def render(name, bpm, beats, parts, tail=5, gain=.9, post=None, peak=.8):
+    mid = mido.MidiFile(ticks_per_beat=TPB); t0 = mido.MidiTrack(); mid.tracks.append(t0); t0.append(mido.MetaMessage('set_tempo', tempo=mido.bpm2tempo(bpm)))
+    for ch, (prog, vol, pan, notes) in enumerate(parts):
+        ch = ch if ch < 9 else ch+1; tr = mido.MidiTrack(); mid.tracks.append(tr)
+        for m in (mido.Message('program_change', channel=ch, program=prog), mido.Message('control_change', channel=ch, control=7, value=vol), mido.Message('control_change', channel=ch, control=10, value=pan), mido.Message('control_change', channel=ch, control=91, value=80)): tr.append(m)
+        ev = []
+        for n, s, l, v in notes: s = max(0, s+rng.normal(0, .012)); ev += [(s, 1, n, int(np.clip(v+rng.normal(0, 4), 1, 127))), (s+l*.97, 0, n, 0)]
+        last = 0
+        for s, on, n, v in sorted(ev): tk = int(s*TPB); tr.append(mido.Message('note_on' if on else 'note_off', channel=ch, note=n, velocity=v, time=max(0, tk-last))); last = max(last, tk)
+    mid.save('/tmp/m.mid'); subprocess.run(['fluidsynth', '-ni', '-q', '-g', '0.6', '-r', str(SR), '-o', 'synth.reverb.room-size=0.85', '-o', 'synth.reverb.level=0.7', '-F', '/tmp/m.wav', SF, '/tmp/m.mid'], check=True, stdout=subprocess.DEVNULL)
+    w = wave.open('/tmp/m.wav'); a = np.frombuffer(w.readframes(w.getnframes()), '<i2').reshape(-1, 2)/32768
+    n = int(beats*60/bpm*SR); b = np.zeros((n, 2)); b += a[:n] if len(a) >= n else np.pad(a, ((0, n-len(a)), (0, 0))); r = a[n:2*n]; b[:len(r)] += r  # 끝 울림을 처음에 얹어 이음새 없이 돕니다
+    if post is not None: b = post(b)
+    save(name, b, '112k', peak); return b
+def save(name, a, rate='80k', peak=.8):
+    a = a/np.abs(a).max()*peak; ch = 1 if a.ndim == 1 else 2; w = wave.open('/tmp/o.wav', 'wb'); w.setnchannels(ch); w.setsampwidth(2); w.setframerate(SR); w.writeframes((a*32767).astype('<i2').tobytes()); w.close()
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/o.wav', '-c:a', 'libmp3lame', '-b:a', rate, f'{OUT}/{name}.mp3'], check=True)
+def tune(start, tr=0, vel=70, stretch=1, drop=(), bend={}):
+    o, t = [], start
+    for i, (n, l) in enumerate(MOTIF):
+        if i not in drop: o.append((n+tr+bend.get(i, 0), t, l*stretch, vel))
+        t += l*stretch
+    return o
+C, G, Am, F, Em, Dm = (48, 52, 55, 60), (47, 50, 55, 59), (45, 52, 57, 60), (41, 53, 57, 60), (40, 52, 55, 59), (38, 50, 57, 62)
+def arp(ch, bar, v=48): return [(ch[k], bar*4+i*.5, 1.1, v) for i, k in enumerate((0, 2, 3, 2, 1, 2, 3, 2))]
+def hold(ch, bar, l=4, v=40, tr=0): return [(n+tr, bar*4, l, v) for n in ch[1:]]
+seq = [C, G, Am, F, C, Em, F, G]
+day = lambda: [(0, 92, 58, sum((arp(c, b) for b, c in enumerate(seq*2)), [])), (10, 82, 72, tune(0)+tune(16, 0, 66)+tune(32, 0, 74)+tune(48, 0, 70)), (45, 70, 40, [(c[0]+12, b*4+k, .4, 52) for b, c in enumerate(seq*2) for k in (0, 1.5, 2, 3)]), (73, 58, 86, tune(32, -12, 50)), (48, 40, 64, sum((hold(c, b, 4, 34) for b, c in enumerate(seq*2) if b > 7), []))]
+render('day', 92, 64, day())
+render('memory', 58, 16, [(10, 100, 64, tune(0, 0, 62)), (89, 44, 64, hold(C, 0, 8, 34)+hold(F, 2, 8, 34))])
+sadq = [Am, F, C, G, Am, Dm, F, Em]
+render('sad', 60, 64, [(0, 98, 60, sum(([(c[0], b*4, 3.8, 46), (c[2], b*4+1, 2.8, 36), (c[3], b*4+2, 1.9, 38)] for b, c in enumerate(sadq*2)), [])+tune(0, -3+3, 58)), (42, 86, 74, tune(32, -24, 66)), (48, 46, 50, sum((hold(c, b, 4, 36, 12) for b, c in enumerate(sadq*2) if b > 5), []))])
+render('uneasy', 64, 48, [(0, 96, 58, [(n, t, 3.6, v) for t, n, v in ((0, 45, 44), (1.5, 76, 40), (3, 75, 34), (4, 45, 40), (6, 79, 42), (8, 41, 44), (9.5, 81, 38), (11, 80, 34), (12, 40, 42), (14, 76, 36), (16, 45, 44), (17.5, 76, 42), (19, 72, 36), (20, 44, 42), (22, 75, 38), (24, 41, 44), (26, 84, 34), (28, 40, 42), (29.5, 83, 40), (31, 76, 30), (32, 45, 44), (34, 79, 36), (36, 43, 40), (37.5, 78, 38), (40, 41, 44), (42, 76, 34), (44, 40, 44), (46, 75, 30))]), (89, 60, 70, [(n, b*8, 8, 38) for b, ch in enumerate(((45, 52, 59), (44, 51, 60), (41, 52, 59), (40, 51, 58), (45, 52, 59), (40, 47, 53))) for n in ch]), (92, 34, 40, [(88, 10, 6, 34), (87, 26, 6, 34), (83, 42, 6, 30)])])
+def wow(depth, rate, low, noise):
+    def f(b):
+        n = len(b); t = np.arange(n); cyc = max(1, round(n/SR*rate)); ph = t+depth*SR*np.sin(2*np.pi*cyc*t/n); o = np.stack([np.interp(ph % n, t, b[:, c]) for c in (0, 1)], 1)
+        S = np.fft.rfft(o, axis=0); fr = np.fft.rfftfreq(n, 1/SR); S *= (1/(1+(fr/low)**4))[:, None]; o = np.fft.irfft(S, n, axis=0); o /= np.abs(o).max(); return o+rng.normal(0, noise, o.shape)
+    return f
+render('dark', 50, 32, [(44, 66, 64, [(n, b*8, 8, 46) for b, ch in enumerate(((33, 40, 41), (32, 39, 45), (33, 40, 41), (31, 38, 44))) for n in ch]), (43, 80, 64, [(33, 0, 16, 50), (31, 16, 16, 50)]), (47, 84, 64, [(33, b*2+k, .4, v) for b in range(16) for k, v in ((0, 52), (.42, 38))]), (92, 40, 90, [(82, 5, 5, 34), (81, 13, 5, 34), (88, 22, 6, 30), (87, 27, 5, 30)])], post=wow(.004, .3, 3200, .002))
+render('null', 44, 32, [(10, 92, 64, tune(0, -3, 60, 2, (3, 8), {5: 1, 10: -1, 12: 1})), (52, 52, 50, [(n, b*8, 8, 42) for b, ch in enumerate(((45, 52, 57), (44, 51, 56), (41, 48, 57), (40, 47, 56))) for n in ch]), (43, 70, 64, [(33, 0, 16, 46), (29, 16, 8, 46), (28, 24, 8, 46)])], post=wow(.012, .55, 2600, .004))
+# ── 효과음 ──
+T = lambda s: np.arange(int(s*SR))/SR
+def env(t, a, d): return np.minimum(t/a, 1)*np.exp(-np.maximum(t-a, 0)/d)
+def band(x, lo, hi): S = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1/SR); S *= 1/(1+(lo/np.maximum(f, 1))**6)/(1+(f/hi)**6); return np.fft.irfft(S, len(x))
+def noise(s, lo, hi): x = band(rng.normal(0, 1, int(s*SR)), lo, hi); return x/np.abs(x).max()
+def at(L, *items):
+    o = np.zeros(int(L*SR))
+    for s, x in items: i = int(s*SR); x = x[:len(o)-i]; o[i:i+len(x)] += x
+    return o
+def room(x, d=.5, m=.25, L=1): k = rng.normal(0, 1, int(L*SR))*np.exp(-T(L)/d*3); n = len(x)+len(k); w = np.fft.irfft(np.fft.rfft(x, n)*np.fft.rfft(k, n), n); return np.pad(x, (0, n-len(x)))+w/np.abs(w).max()*np.abs(x).max()*m
+def bell(f, s, ps=((1, 1), (2.01, .5), (3.02, .25), (5.4, .12))): t = T(s); return sum(a*np.sin(2*np.pi*f*p*t)*np.exp(-t*p*2.2/s*2) for p, a in ps)*np.minimum(t/.003, 1)
+def stroke(s): t = T(s); return noise(s, 1500, 7000)*np.sin(np.pi*t/s)**.6*(.6+.4*np.sin(2*np.pi*38*t))
+def sweep(a, b, s, d): t = T(s); f = a*(b/a)**(t/s); return np.sin(2*np.pi*np.cumsum(f)/SR)*env(t, .003, d)
+S = {
+ 'scribble': at(1, *[(i*.13, stroke(.14)*(.6+.4*(i % 2))) for i in range(7)]), 'page': noise(.5, 700, 6000)*np.sin(np.pi*T(.5)/.5)**2*(1+.5*np.sin(2*np.pi*11*T(.5))),
+ 'bell': room(at(1.7, (0, bell(659, 1.1)), (.5, bell(523, 1.2))), .5, .3), 'vib': at(1.3, *[(k, np.sign(np.sin(2*np.pi*155*T(.42)))*.4*np.sin(np.pi*T(.42)/.42)**.3+noise(.42, 100, 700)*.3) for k in (0, .62)]),
+ 'hang': at(1.9, *[(i*.6, np.sin(2*np.pi*480*T(.33))*np.minimum(1, np.minimum(T(.33), .33-T(.33))/.01)) for i in range(3)]), 'msg': at(.3, (0, sweep(620, 760, .1, .05)), (.09, sweep(930, 1100, .16, .06))),
+ 'type': at(.7, *[(i*.085+rng.uniform(0, .02), noise(.03, 1200, 7000)*np.exp(-T(.03)*160)) for i in range(7)]), 'glitch': np.sign(np.concatenate([np.sin(2*np.pi*rng.choice([90, 220, 610, 1400, 55])*T(.035))*rng.uniform(.1, 1) for _ in range(16)]))*.4+noise(.56, 200, 9000)[:int(.035*SR)*16]*.35,
+ 'clatter': room(at(1.1, *[(d, bell(f, .4, ((1, 1), (2.76, .7), (5.4, .4), (8.9, .2)))*g) for d, f, g in ((0, 1480, 1), (.11, 1720, .7), (.19, 1300, .5), (.25, 1910, .4), (.3, 1550, .3), (.34, 1650, .22), (.37, 1600, .15))]), .3, .2),
+ 'heart': at(1.7, *[(k, sweep(72, 38, .28, .1)*g) for k, g in ((0, 1), (.3, .7), (.85, 1), (1.15, .7))]), 'siren': band(np.sin(2*np.pi*np.cumsum(760+190*np.sign(np.sin(2*np.pi*.8*T(5))))/SR)*np.sin(np.pi*T(5)/5), 300, 1300),
+ 'wave': noise(6, 150, 2600)*(np.sin(np.pi*T(6)/6)**2)*(.6+.4*np.sin(2*np.pi*.34*T(6))), 'knock': room(at(.9, *[(i*.22, sweep(210, 120, .1, .03)+noise(.1, 200, 1800)*np.exp(-T(.1)*70)*.5) for i in range(3)]), .3, .35),
+ 'thud': room(sweep(120, 42, .4, .09)+noise(.4, 80, 900)*np.exp(-T(.4)*26)*.5, .3, .2), 'impact': room(sweep(95, 26, 1.6, .5)+noise(1.6, 40, 2200)*np.exp(-T(1.6)*9)*.6, .9, .5, 2.2),
+ 'rec': np.sin(2*np.pi*1046*T(.16))*env(T(.16), .004, .08), 'rip': noise(.6, 1200, 9000)*(np.abs(np.sin(2*np.pi*31*T(.6)))**.4)*np.linspace(.4, 1, int(.6*SR))*np.minimum(1, (.6-T(.6))/.04),
+ 'rain': noise(8, 900, 8000)*np.minimum(1, np.minimum(T(8), 8-T(8))/1.2), 'switch': at(.12, (0, noise(.02, 900, 6000)*np.exp(-T(.02)*200)), (.05, noise(.03, 500, 4000)*np.exp(-T(.03)*150)*.7)), 'cheer': sum(noise(2.4, f, f*2.2) for f in (400, 900, 1700))*np.sin(np.pi*T(2.4)/2.4)**1.2*(1+.3*np.sin(2*np.pi*9*T(2.4))),
+ 'whisper': noise(2.6, 1800, 6500)*(np.abs(np.sin(2*np.pi*2.7*T(2.6))*np.sin(2*np.pi*4.3*T(2.6))))*np.sin(np.pi*T(2.6)/2.6), 'rise': noise(2.6, 60, 3000)*(T(2.6)/2.6)**3+np.sin(2*np.pi*np.cumsum(50*(6**(T(2.6)/2.6)))/SR)*(T(2.6)/2.6)**2*.7, 'step': at(1.5, *[(i*.5, sweep(100, 55, .15, .04)+noise(.15, 200, 1500)*np.exp(-T(.15)*60)*.25) for i in range(3)]),
+ 'button': sweep(430, 720, .09, .04), 'close': sweep(620, 360, .1, .045)}
+for k, x in S.items(): save('s-'+k, x, '64k', .45 if k in ('rain', 'wave', 'vib', 'hang', 'siren') else .7)
