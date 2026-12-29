@@ -1,4 +1,4 @@
-import { makeSound } from './sound.js?v=4';
+import { makeSound } from './sound.js?v=5';
 
 // 그림과 소리는 GitHub Pages에서 받습니다. ftvot.studio(Cloudflare 무료 경로)는 국내에서 큰 파일이 느립니다.
 const LIVE = location.hostname.endsWith('ftvot.studio');
@@ -267,12 +267,13 @@ function leaveStory() { pauseAuto(); clearTimeout(typing); typing = 0; store.set
 async function startStory(i) {
   go('vn');
   try {
-    if (!story) { const r = await fetch(`${BASE}story.json?v=4`); if (!r.ok) throw new Error(`story ${r.status}`); story = await r.json(); }
+    if (!story) { const r = await fetch(`${BASE}story.json?v=5`); if (!r.ok) throw new Error(`story ${r.status}`); story = await r.json(); }
   } catch {
     const d = make('div', 'ch'), again = make('button', 'btn', '다시 불러오기'); again.type = 'button'; again.addEventListener('click', (e) => { e.stopPropagation(); startStory(i); });
     d.append(make('h2', '', '이야기를 못 불러왔어요'), make('p', '', '인터넷 연결을 확인하고 다시 눌러 주세요'), again); $('card').className = 'vn__card solid'; $('card').replaceChildren(d); $('box').className = 'vn__box hide'; return;
   }
   if (!$('chaps').children.length) $('chaps').append(...story.chapters.map((c) => { const li = make('li'), b = make('button'); b.type = 'button'; b.dataset.i = c.i; b.append(make('small', '', c.l), make('span', '', c.x)); li.append(b); return li; }));
+  preloadBattle();
   // 보다가 나갔다면 그 챕터의 처음부터 다시 엽니다
   show(story.chapters.findLast((c) => c.i <= i)?.i ?? 0);
 }
@@ -314,6 +315,11 @@ const FOES = {
   'n-clau': ['걱정 마 이제 너희가 할 일은 하나도 없어', 'n'], 'n-yuzuha': ['...보지 마', 'd'], 'n-gitcat': ['불러 봐 내 이름', 'o'],
   'n-geepy': ['이번엔 내가 처음이야', 'n'], 'n-grokie': ['...어차피 다 끝날 건데', 'n'], 'n-gemmie': ['너희도 다 똑같아', 'n'],
 };
+/** 바로 건너뛰어도 대결 화면이 비어 보이지 않게, 첫 장을 보는 동안 대결 그림을 미리 받습니다 */
+async function preloadBattle() {
+  for (const [f, [, mood]] of [...Object.entries(FOES), ...Object.entries(CREW)]) await Promise.all(layersOf(f, mood).map(pic));
+  for (const f of Object.keys(FOES)) await pic(`${f}-deco`);
+}
 const wide = matchMedia('(min-aspect-ratio: 4/5)');
 const units = [];
 function buildUnits() {
