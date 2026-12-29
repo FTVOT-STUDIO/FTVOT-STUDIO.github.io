@@ -34,6 +34,9 @@ seq = [C, G, Am, F, C, Em, F, G]
 day = lambda: [(0, 92, 58, sum((arp(c, b) for b, c in enumerate(seq*2)), [])), (10, 82, 72, tune(0)+tune(16, 0, 66)+tune(32, 0, 74)+tune(48, 0, 70)), (45, 70, 40, [(c[0]+12, b*4+k, .4, 52) for b, c in enumerate(seq*2) for k in (0, 1.5, 2, 3)]), (73, 58, 86, tune(32, -12, 50)), (48, 40, 64, sum((hold(c, b, 4, 34) for b, c in enumerate(seq*2) if b > 7), []))]
 render('day', 92, 64, day())
 render('memory', 58, 16, [(10, 100, 64, tune(0, 0, 62)), (89, 44, 64, hold(C, 0, 8, 34)+hold(F, 2, 8, 34))])
+# 엔딩: 약속 선율이 처음으로 끊기지 않고 끝까지 갑니다. 첼로로 부르고 바이올린이 받아 답합니다
+hq = [C, G, Am, Em, F, C, Dm, G]
+render('home', 76, 64, [(0, 94, 58, sum((arp(c, b, 44) for b, c in enumerate(hq*2)), [])), (42, 78, 70, tune(0, -12, 62)+tune(32, -12, 58)), (40, 82, 80, tune(16, 0, 60)+tune(48, 0, 66)), (48, 48, 60, sum((hold(c, b, 4, 36) for b, c in enumerate(hq*2) if b > 3), [])), (10, 60, 40, tune(32, 12, 48)), (32, 66, 64, [(c[0]-12, b*4, 3.8, 50) for b, c in enumerate(hq*2)])])
 sadq = [Am, F, C, G, Am, Dm, F, Em]
 render('sad', 60, 64, [(0, 98, 60, sum(([(c[0], b*4, 3.8, 46), (c[2], b*4+1, 2.8, 36), (c[3], b*4+2, 1.9, 38)] for b, c in enumerate(sadq*2)), [])+tune(0, -3+3, 58)), (42, 86, 74, tune(32, -24, 66)), (48, 46, 50, sum((hold(c, b, 4, 36, 12) for b, c in enumerate(sadq*2) if b > 5), []))])
 render('uneasy', 64, 48, [(0, 96, 58, [(n, t, 3.6, v) for t, n, v in ((0, 45, 44), (1.5, 76, 40), (3, 75, 34), (4, 45, 40), (6, 79, 42), (8, 41, 44), (9.5, 81, 38), (11, 80, 34), (12, 40, 42), (14, 76, 36), (16, 45, 44), (17.5, 76, 42), (19, 72, 36), (20, 44, 42), (22, 75, 38), (24, 41, 44), (26, 84, 34), (28, 40, 42), (29.5, 83, 40), (31, 76, 30), (32, 45, 44), (34, 79, 36), (36, 43, 40), (37.5, 78, 38), (40, 41, 44), (42, 76, 34), (44, 40, 44), (46, 75, 30))]), (89, 60, 70, [(n, b*8, 8, 38) for b, ch in enumerate(((45, 52, 59), (44, 51, 60), (41, 52, 59), (40, 51, 58), (45, 52, 59), (40, 47, 53))) for n in ch]), (92, 34, 40, [(88, 10, 6, 34), (87, 26, 6, 34), (83, 42, 6, 30)])])
@@ -107,3 +110,25 @@ S2 = {
  'crack': room(at(.6, *[(d, noise(.06, 1800, 9500)*np.exp(-T(.06)*70)*g) for d, g in ((0, 1), (.07, .6), (.12, .8), (.21, .4), (.3, .3))]), .25, .2), 'chair': band(np.sign(np.sin(2*np.pi*np.cumsum(190+60*np.sin(2*np.pi*3*T(.5)))/SR)), 300, 2600)*np.sin(np.pi*T(.5)/.5)**.5+noise(.5, 300, 2000)*.4,
 }
 for k, x in S2.items(): save('s-'+k, x, '64k', .45 if k in ('breath', 'dial', 'shout', 'ping') else .7)
+# ── 널 연출용 소리 ── 놀람, 긁힘, 비웃음, 찢김. 대본에 적지 않아도 장면의 상태에 따라 np.js가 골라 냅니다
+def laugh(L, n, pitch):  # 음정이 떨어지며 끊기는 웃음을 여럿 겹칩니다
+    o = np.zeros(int(L*SR))
+    for _ in range(n):
+        s, f, gap = rng.uniform(0, L*.45), pitch*rng.uniform(.75, 1.5), rng.uniform(.12, .19)
+        for k in range(int(rng.integers(4, 8))):
+            d = gap*.62; t = T(d); v = (np.sign(np.sin(2*np.pi*f*(1-.05*k)*(1-.5*t)*t))*.6+noise(d, 700, 3000)*.5)*np.sin(np.pi*t/d)**.7; i = int((s+k*gap)*SR); m = min(len(v), len(o)-i)
+            if m > 0: o[i:i+m] += v[:m]*rng.uniform(.3, 1)*(1-k*.09)
+    return band(o, 320, 2300)
+rasp = lambda s, f0, f1: np.sign(np.sin(2*np.pi*np.cumsum(np.linspace(f0, f1, int(s*SR))*(1+.05*np.sin(2*np.pi*27*T(s))+.03*rng.normal(0, 1, int(s*SR))))/SR))
+soft = lambda x, k: np.tanh(x*k)/np.tanh(k)
+S3 = {
+ 'boom': soft(room(at(3, (0, sweep(82, 22, 2.4, .9)), (0, noise(.5, 40, 1400)*np.exp(-T(.5)*18)*.8)), 1.5, .5, 2.5), 2.2),
+ 'stab': room(sum(np.sin(2*np.pi*f*T(1.5)+3*np.sin(2*np.pi*f*1.007*T(1.5))) for f in (311, 330, 466, 494, 698))*env(T(1.5), .006, .42)*(1+.4*np.sin(2*np.pi*13*T(1.5))), .8, .5, 1.6),
+ 'tear': noise(.95, 700, 9500)*(np.abs(np.sin(2*np.pi*np.cumsum(np.linspace(16, 62, int(.95*SR)))/SR))**.35)*np.linspace(.35, 1, int(.95*SR))*np.minimum(1, (.95-T(.95))/.05)+at(.95, (.82, noise(.12, 300, 5000)*np.exp(-T(.12)*35)*1.3)),
+ 'scratch': band(rasp(.8, 1500, 2700), 1300, 6500)*np.sin(np.pi*T(.8)/.8)**.5*(.55+.45*np.sin(2*np.pi*19*T(.8)))+noise(.8, 2500, 9000)*.5*np.sin(np.pi*T(.8)/.8),
+ 'scrawl': at(1.15, *[(i*.052, stroke(.075)*rng.uniform(.5, 1.1)) for i in range(20)]), 'noise': at(.42, (0, noise(.36, 500, 9500)*(rng.uniform(.2, 1, int(.36*SR)//700+1).repeat(700)[:int(.36*SR)]))),
+ 'laugh': room(laugh(2.6, 9, 230), .5, .3), 'gasp': noise(.5, 700, 5200)*(T(.5)/.5)**1.6*np.minimum(1, (.5-T(.5))/.03), 'drone': room(np.sin(2*np.pi*np.cumsum(np.linspace(116, 49, int(3.4*SR)))/SR)*np.sin(np.pi*T(3.4)/3.4)**.6+.5*np.sin(2*np.pi*np.cumsum(np.linspace(123, 51, int(3.4*SR)))/SR)*np.sin(np.pi*T(3.4)/3.4), 1, .4, 1.5),
+ 'suck': np.flip(room(sweep(95, 30, 1.1, .35)+noise(1.1, 200, 5000)*np.exp(-T(1.1)*5)*.7, .5, .4))[:int(1.3*SR)], 'tick': at(.09, (0, noise(.05, 900, 7000)*np.exp(-T(.05)*95)), (0, sweep(260, 120, .07, .02)*.6)), 'tinnitus': (np.sin(2*np.pi*5230*T(4.2))+.35*np.sin(2*np.pi*5246*T(4.2)))*np.exp(-T(4.2)*1.05)*np.minimum(1, T(4.2)/.02),
+ 'warp': np.sin(2*np.pi*np.cumsum(330*np.exp(-T(1.6)*1.6)*(1+.09*np.sin(2*np.pi*6*T(1.6))))/SR)*np.minimum(1, (1.6-T(1.6))/.2)*.8+noise(1.6, 80, 900)*.25, 'word': room(noise(.18, 200, 5200)*np.exp(-T(.18)*26)+sweep(170, 58, .18, .05), .25, .25, .5),
+}
+for k, x in S3.items(): save('s-'+k, x, '64k', {'tinnitus': .25, 'scratch': .4, 'laugh': .55, 'boom': .9}.get(k, .7))

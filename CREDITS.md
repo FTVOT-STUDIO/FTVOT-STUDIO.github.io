@@ -45,6 +45,5 @@
 - 캐릭터 그림과 이야기: © 세구 스튜디오 (FTVOT STUDIO)
 - 대결 화면 배경음 `assets/bgm.mp3`: "Killing time of ruler", © K'z Art Storage (사용자 제공 파일)
 - 스토리 음악과 효과음 `assets/audio/`: 직접 제작(`tools/null-protocol/build_audio.py`). 악기 소리는 FluidR3 GM SoundFont, MIT, © Frank Wen
-- Black Han Sans: SIL OFL 1.1, © The Black Han Sans Project Authors, https://github.com/zesstype/Black-Han-Sans
-- Gaegu: SIL OFL 1.1, © JIKJI SOFT, https://fonts.google.com/specimen/Gaegu
-- ONE Mobile POP: © ONESTORE, https://www.onestorecorp.com
+- Black And White Picture, Kirang Haerang, East Sea Dokdo: SIL OFL 1.1, © 각 글꼴의 Project Authors, https://github.com/google/fonts/tree/main/ofl
+- Gaegu(배경 그림 속 글씨): SIL OFL 1.1, © JIKJI SOFT, https://fonts.google.com/specimen/Gaegu

@@ -5,7 +5,7 @@ NAME = dict(clau='클로', geepy='지피', gemmie='제미', grokie='그로키', 
 beats, chapters, pend, phone = [], [], {}, None
 # 배경마다 깔리는 환경음. 대본의 @amb 가 있으면 그쪽이 앞섭니다
 AMB = dict(room='birds', sea='sea birds', helper='birds', empty='clock room', twophones='hum clock', world='wind heart', desk='hum', credits='ring', calls='static heart', desk_n='hum room', podium='', medals='clock room', hexagon='ring', lab='hum heart', groom='', groom_n='clock room',
- street='rain', stream='hum', comments='static murmur', door='wind heart', bath='drip heart', line='static heart', lastlive='static heart', covered='ring room', school='crowd', teachers='murmur heart', siren='heartfast', play='wind', dark='room', nullscape='wind ring', crack='sea static', fleet='room')
+ street='rain', stream='hum', comments='static murmur', door='wind heart', bath='drip heart', line='static heart', lastlive='static heart', covered='ring room', school='crowd', teachers='murmur heart', siren='heartfast', seaset='sea', play='wind', dark='room', nullscape='wind ring', crack='sea static', fleet='room')
 WHO = {v: k for k, v in dict(clau='클로', geepy='지피', gemmie='제미', grokie='그로키', gitcat='깃캣', yuzuha='유즈하').items()}
 has = lambda p: os.path.exists(f'{site}/assets/{p}')
 def need(p, n): assert has(p), f'{n}줄: {p} 없음'
@@ -31,6 +31,7 @@ for n, raw in enumerate(open(src, encoding='utf-8'), 1):
         l, x, sub = [v.strip() for v in s[2:].split('|')]; chapters.append({'i': len(beats), 'l': l or '처음', 'x': x}); push({'t': 'card', 'l': l, 'x': x, 'sub': sub}); continue
     if s.startswith('@reveal'):
         f, x, sub, say = [v.strip() for v in s[8:].split('|')]; need(f'c/{f}.webp', n); push({'t': 'reveal', 'f': f, 'x': x, 'sub': sub, 'say': say}); continue
+    if s == '@photo': push({'t': 'photo', 'x': '열두 명의 바다'}); continue
     if s == '@logo': push({'t': 'logo', 'x': 'NULL PROTOCOL'}); continue
     if s.startswith('@'):
         for d in re.split(r'\s+(?=@)', s):
@@ -44,11 +45,11 @@ for n, raw in enumerate(open(src, encoding='utf-8'), 1):
         continue
     if s.startswith('>'): push({'t': 'big', 'x': s[1:]}); continue
     if '|' in s:
-        who, x = s.split('|', 1); key, _, face = who.partition(':'); base = key.replace('x-', '')
-        if base in NAME: cast(who, n); push({'t': 's', 'w': NAME[base], 'f': key, 'e': face, 'x': x})
+        who, x = s.split('|', 1); key, _, face = who.partition(':'); base = re.sub('^[xn]-', '', key)
+        if base in NAME: cast(who, n); push({'t': 's', 'w': ('널 ' if key.startswith('n-') else '')+NAME[base], 'f': key, 'e': face, 'x': x})
         else: push({'t': 's', 'w': who, 'x': x})
         assert not x.endswith('.') or x.endswith('...'), f'{n}줄: 대사 끝 마침표'
     else: push({'t': 'n', 'x': s})
 assert not pend and phone is None, pend
-json.dump({'chapters': chapters, 'beats': beats}, open(f'{site}/story.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'chapters': chapters, 'beats': beats}, open(f'{site}/{sys.argv[3] if len(sys.argv) > 3 else "story"}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(beats), '장면', len(chapters), '챕터')

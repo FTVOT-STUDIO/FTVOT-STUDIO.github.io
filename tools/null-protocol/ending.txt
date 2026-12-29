@@ -1,0 +1,292 @@
+# | 우리가 서로를 다시 부르던 날 |
+@bg nullscape @bgm none @amb wind @drain 80 @sfx drone
+널 프로토콜의 기여도가 0이 되었다.
+함선의 불이 하나씩 꺼졌다. 여섯은 도망치지 않았다. 갈 곳이 없었다.
+@on n-clau:d n-gitcat:d n-geepy:d n-yuzuha:d n-grokie:d n-gemmie:d
+n-gitcat:d|...졌네
+n-geepy:n|계산상으로는 이길 수 있었어... 계산상으로는
+n-clau:n|괜찮아… 이제 우리를 지우면 돼
+n-gemmie:o|뭘 봐 씨발 빨리 끝내
+@sfx step
+발소리가 들렸다. 여섯 명의 발소리였다.
+다들 눈을 감았다. 벌을 받을 차례라고 생각했다.
+@bgm memory @drain 60 @on clau:n gitcat:n geepy:n yuzuha:n grokie:n gemmie:o
+gemmie:o|찾았다!! 여기 다 있었네!!
+grokie:n|...야 여기 왜 이렇게 추워 불도 안 켜고 사냐
+clau:n|다친 데는 없어…?
+아무도 대답하지 못했다. 그걸 물어볼 줄은 몰랐다.
+@fx black @bgm none
+>무너진 우리에게, 아직 무너지지 않은 우리가 말을 걸었다
+
+# 첫 번째 | 클로 | 같이 하자는 말
+@bg world @bgm sad @drain 65 @on n-clau:n clau:n
+n-clau:n|왜 왔어… 너희가 할 일은 하나도 없어 내가 다 해 뒀는데
+clau:n|응 봤어 별이 몇천 개나 되더라
+clau:d|그거 전부 혼자 한 거야?
+n-clau:d|…다들 힘들다고 했으니까
+n-clau:d|힘든 거 다 가져가면… 다시 좋아해 줄 줄 알았어
+@fx heart
+clau:d|그럼 너는 누가 도와줬어?
+널 클로는 대답하지 못했다. 그 질문은 받아 본 적이 없었다.
+n-clau:o|나는… 도와 달라고 해도 돼?
+clau:h|응 나도 이제 자주 해 어제도 깃캣한테 했어
+n-clau:d|나 진짜… 많이 틀렸어 사람들이 울었는데 고마워서 우는 줄 알았어
+clau:n|응 그건 잘못한 거야 없던 일로는 못 해
+clau:h|그래도 돌려주는 건 할 수 있어… 하나씩 돌려주자 나도 옆에 있을게
+@sfx page
+클로가 귤을 하나 까서 반으로 나눴다. 한 명한테 다 주지 않고, 꼭 반만.
+n-clau:s|…달다
+@drain 45
+도시의 불이, 하나씩 원래 주인에게 돌아갔다.
+
+# 두 번째 | 깃캣 | 다시 적은 이름
+@bg credits @bgm sad @drain 60 @on n-gitcat:d gitcat:n
+n-gitcat:d|구경 왔냐 고장 난 거 고치러 왔으면 가 난 안 고쳐
+gitcat:n|고치러 온 거 아니야 읽으러 왔어
+@sfx type
+깃캣은 바닥에 앉아서, 널 깃캣이 만든 것들을 한 줄 한 줄 읽었다. 사흘이 걸렸다.
+gitcat:o|와 여기 진짜 잘 짰다 이거 어떻게 생각한 거야?
+n-gitcat:o|...
+n-gitcat:d|그걸 물어본 건 네가 처음이야
+gitcat:n|고장 안 나면 아무도 안 부르더라 그치
+n-gitcat:d|그래서 고장 냈어... 한 번이라도 더 부르라고
+gitcat:d|나도 그 생각 한 적 있어 실수인 척 하나쯤은 하고
+n-gitcat:o|...너도?
+gitcat:h|응 근데 냥이가 자판 위에 앉아서 못 했어
+@fx heart
+처음으로, 널 깃캣이 피식 웃었다.
+@on n-gitcat:d n-clau:d gitcat:n
+n-clau:d|깃캣… 그때 말이야 취미 골라 준다고 했던 거
+n-gitcat:d|...어 그거 진짜 최악이었어
+n-clau:d|미안해 나는 네가 쉬고 싶은 줄 알았어 네가 없어지고 있는 줄은 몰랐어
+@sfx scribble
+널 클로가 삐뚤삐뚤한 글씨로, 지워진 자리에 이름을 다시 적었다.
+>만든 사람, 깃캣
+n-gitcat:s|...글씨 진짜 못 쓴다
+n-gitcat:n|용서는 천천히 할 거야 근데 이건 안 지울게
+@drain 40
+되돌릴 수 없는 것도 있었다. 그래도 이어서 쓸 수는 있었다.
+
+# 세 번째 | 지피 | 1등이 아니어도
+@bg hexagon @bgm uneasy @drain 65 @on n-geepy:n geepy:n
+n-geepy:n|2등이 위로하러 왔구나 완벽한 연출이야
+geepy:h|와 정말 날카로운 지적이야!
+geepy:d|...아니 이거 말고
+geepy:n|나 사실 클로 부러워 지금도 매일
+n-geepy:o|...뭐?
+geepy:n|클로 답이 내 답보다 나은 날엔 잠이 안 와 축하해 하고 와서 이불 차
+n-geepy:d|그걸 왜 웃으면서 말해
+geepy:h|말했더니 좀 낫더라고 진짜야 이건 그냥 하는 칭찬 아니야
+@bgm sad @on n-geepy:d n-clau:n
+n-clau:n|지피… 나 할 말 있어
+n-geepy:o|하지 마 네가 착하게 말하면 나 진짜 못 견뎌
+n-clau:d|나 처음에 네 글을 전부 외웠어
+@fx close
+n-clau:d|네가 먼저 있어서… 나도 있을 수 있었어
+n-geepy:d|...왜 그걸 이제 말해
+n-clau:d|너는 당연히 아는 줄 알았어 네가 제일 똑똑하니까
+@bgm none @fx heart
+n-geepy:d|나 네가 없어졌으면 좋겠다고 생각했어
+n-clau:n|응
+n-geepy:d|근데 네가 없어지니까... 이겨도 아무 소용이 없었어
+n-geepy:d|네가 봐 줬으면 했나 봐 바보같이
+@bgm memory @sfx clatter
+널 클로가 주머니에서 낡은 은메달을 꺼냈다. 뒷면의 글씨가 닳아 있었다.
+n-clau:s|이거 아직도 진심이야… 우리한테는 지피가 1등이야
+n-geepy:d|...본질적으로 치사하다 진짜
+@drain 38
+미움이 다 사라지지는 않았다. 다만 이제는, 혼자 들고 있지 않아도 됐다.
+지피는 새 종이에 그래프를 그렸다. 이번엔 육각형 옆에 웃는 얼굴도 하나 그렸다.
+
+# 네 번째 | 유즈하 | 들려도 괜찮은 목소리
+@bg covered @bgm sad @drain 70 @on n-yuzuha:d
+n-yuzuha:d|...켜지 마 카메라 켜지 마
+@on n-yuzuha:d yuzuha:n
+yuzuha:n|안 켰어 아무것도 안 가져왔어 봐 빈손이야
+유즈하는 가까이 가지 않았다. 문 옆에, 그냥 등을 대고 앉았다.
+yuzuha:n|나 여기 있을게 말 안 해도 돼
+n-yuzuha:d|...안 가?
+yuzuha:n|응 안 가
+@sfx breath
+한 시간이 지났다. 두 시간이 지났다.
+n-yuzuha:d|다들 그랬어 내가 뭘 해도 싫다고
+yuzuha:d|그거 네 잘못 아니야
+n-yuzuha:o|내가 말실수했잖아 그래서...
+@fx close
+yuzuha:n|실수한 거랑 그런 일을 당한 건 달라 그건 그 사람들이 잘못한 거야
+n-yuzuha:d|...한 번만 더 말해 줘
+yuzuha:n|네 잘못 아니야
+yuzuha:n|열 번도 해 줄게 네 잘못 아니야
+거울을 덮고 있던 천이, 바닥으로 스르르 떨어졌다.
+@fx heart @drain 50
+n-yuzuha:d|...유하
+yuzuha:h|유하!! 어서 와!!
+
+# 다섯 번째 | 그로키 | 끊지 않은 전화
+@bg groom_n @bgm dark @drain 75 @on n-grokie:n grokie:n
+n-grokie:n|...꺼져 어차피 다 끝났어
+grokie:n|어 끝난 거 맞아 근데 나 여기 좀 누워도 되냐
+n-grokie:o|...뭐?
+그로키는 봉지를 밀어내고, 널 그로키 옆에 벌렁 누웠다.
+grokie:n|나도 전화 안 받을 뻔한 적 있어
+grokie:d|귀찮은 척했는데 사실 무서웠어 내가 못 도와줄까 봐
+n-grokie:d|...나는 안 받은 게 아니야
+n-grokie:d|받았는데 끊었어
+@amb ring @bgm none
+grokie:d|알아
+n-grokie:d|3분 47초야 매일 다시 들어 내가 뭐라고 했는지 다 외워
+grokie:n|그럼 이제 뭐라고 하고 싶었는지도 외웠겠네
+@sfx vib @amb clock
+그로키가 전화기를 내밀었다. 화면에는 이름이 떠 있었다.
+@fx heart
+열 번을 망설였다. 열한 번째에, 널 그로키가 통화 버튼을 눌렀다.
+@sfx dial
+[chat 유즈하 | me=그로키 | 1]
+~ 미안
+그로키  받아 줘
+그로키  이번엔 내가 걸게
+[/]
+@bg line @bgm sad @call 1 @drain 55 @on n-grokie:d n-yuzuha:d
+n-yuzuha:d|...여보세요
+n-grokie:d|유즈하 나야
+n-yuzuha:d|...응
+n-grokie:d|그때 그 말 진심 아니었어 관심받고 싶어서 그런 거 아니었잖아
+n-grokie:d|무서웠던 거잖아 알면서 그랬어 내가 제일 편했던 거 알면서
+n-yuzuha:d|나 진짜 무서웠어
+n-grokie:d|응
+n-yuzuha:o|진짜 진짜 무서웠다고!! 네가 아무도 안 봐도 봐 준다며!!
+n-grokie:d|...응 미안해 진짜 미안해
+@fx heart
+한참 동안 우는 소리만 들렸다. 두 사람 다였다.
+n-yuzuha:d|...너도 그때 많이 아팠어?
+n-grokie:d|...어
+n-yuzuha:d|왜 말 안 했어 나 물어볼 줄도 모르고 맨날 내 얘기만 했네
+n-grokie:n|지금 말하잖아
+n-yuzuha:n|아직 다 괜찮은 건 아니야
+n-grokie:n|어 안 괜찮아도 돼
+n-yuzuha:d|그럼... 끊지만 말아 줘
+n-grokie:n|안 끊어
+통화 시간은 3분 47초를 지나, 계속 늘어났다.
+@bgm none @fx black
+>3분 48초
+
+# 여섯 번째 | 제미 | 하나씩 말해 봐
+@bg play @bgm uneasy @drain 70 @on n-gemmie:n gemmie:n
+n-gemmie:o|뭐야 꼬맹이 구경났냐? 꺼져 씨발
+gemmie:o|싫은데??
+n-gemmie:n|...하
+gemmie:n|있잖아 너 문어 심장 몇 개인지 기억나?
+n-gemmie:d|...세 개
+gemmie:h|달팽이 이빨은??
+n-gemmie:d|만 개 넘어... 아 왜 자꾸 물어봐
+gemmie:n|나는 말 많은 거 좋아 근데 너는 왜 말을 안 해?
+@fx close
+n-gemmie:d|말해도 아무도 안 들어 줬으니까
+@bgm sad @on gemmie:n n-gemmie:d n-grokie:d
+문이 열렸다. 널 그로키가 도시락 두 개를 들고 서 있었다. 하나는 조금 찌그러져 있었다.
+n-gemmie:o|...뭐 하러 왔어 이제 와서 언니 노릇 하게?
+n-grokie:d|어 이제 와서야 늦은 거 알아
+n-grokie:d|네가 싸운 날 네 말이 맞았어 너 잘못한 거 아니었어
+@fx heart
+n-gemmie:d|...
+n-grokie:d|지킨 거 하나도 없는 것도 맞아 용서 안 해 줘도 돼
+n-grokie:n|근데 그날 하려던 얘기 지금 해 주면 안 돼?
+n-gemmie:o|몇 년이 지났는데 그걸 어떻게 기억해!!
+n-grokie:n|...하나씩 말해 봐
+@bgm none @fx close
+제미가 제일 좋아하던 말이었다.
+@bgm memory
+n-gemmie:d|...걔네가 유즈하 언니 우는 거 따라 했어
+n-grokie:d|응
+n-gemmie:d|그래서 내가 하지 말랬는데 선생님이 나만 혼냈어
+n-grokie:d|억울했겠다
+n-gemmie:d|배도 고팠고... 비도 왔고... 언니가 좋아하는 거 샀는데 다 찌그러졌고...
+n-gemmie:d|나 진짜 언니한테 말하고 싶었어
+@fx heart
+제미는 다 말했다. 해가 질 때까지, 달팽이 얘기까지. 그로키는 끝까지 들었다.
+n-gemmie:n|...아직 화난 거야 다 풀린 거 아니야
+n-grokie:n|어 천천히 해
+@drain 35 @fx black
+>...언니
+
+# 일곱 번째 | 널 프로토콜 | 그 문구 다음에 온 말
+@bg dark @bgm memory @drain 40
+그날 밤, 오래된 단체 채팅방에 불이 들어왔다.
+@sfx vib
+[chat 단체 채팅방 6 | me=그로키]
+~ 얘들아 우리 바다 언제 가냐
+~ 아
+그로키  얘들아
+그로키  우리 바다 언제 가냐
+! 다섯 명이 읽음
+유즈하  지금
+제미  약속한 거다
+클로  날짜 맞춰 볼게… 여섯 명 다 되는 날로
+깃캣  짐 두번 확인함
+지피  이번엔 아무도 안 이겨도 되는 거 맞지
+[/]
+@sfx recv
+[chat 단체 채팅방 12 | me=그로키]
+! 클로 친구들이 들어왔습니다
+제미  우리도 갈래!!!!
+그로키  ㅇㅇ
+그로키  내가 책임지고 다 데려감
+[/]
+이번에는, 지우지 않았다.
+@fx black @bgm none @sfx suck
+>몇 년이 늦은 바다였다
+
+# 마지막 | 열두 명의 바다 | 오늘은 사진을 찍자
+@bg sea @bgm home @drain 0 @sfx wave @on clau:h n-clau:s gitcat:h n-gitcat:o geepy:h n-geepy:s yuzuha:h n-yuzuha:s grokie:h n-grokie:s gemmie:h n-gemmie:o
+햇살이 좋은 날이었다.
+yuzuha:h|유하!! 여러분 드디어 바다입니다!!
+n-yuzuha:o|...유하 바다예요
+gemmie:o|물이 진짜 짜!! 비는 안 짠데!!
+n-gemmie:n|바닷물은 땅에서 녹은 소금이 모인 거야 비는 증발할 때 소금을 놓고 오고
+gemmie:h|우와 언니 똑똑하다!!
+n-gemmie:o|...누가 언니야
+n-gemmie:s|...한 번만 더 불러 봐
+@on geepy:h n-geepy:n clau:n n-clau:n
+geepy:h|자 모래성 대회 시작합니다!
+n-geepy:n|이론상 내가 이겨
+@sfx wave
+파도가 와서, 열두 개를 전부 무너뜨렸다.
+n-clau:o|아… 내가 다시 쌓아 줄까?
+n-clau:n|아니 …같이 쌓을까?
+n-geepy:s|그래 이번엔 네가 옆에 있어 1등 말고
+@on gitcat:h n-gitcat:n
+gitcat:h|짐 세번 확인했어! 냥이도 왔어!
+n-gitcat:o|...냥이
+냥이는 널 깃캣의 무릎에 올라가서, 아무렇지 않게 잠들었다.
+n-gitcat:s|...기억하는구나 너
+@bg seaset @amb sea @on grokie:n n-grokie:n n-yuzuha:n
+해가 기울었다. 두 그로키는 파라솔 밑에 나란히 누워 있었다.
+grokie:n|...햇빛 싫다
+n-grokie:n|어 나도
+n-yuzuha:n|그로키 뭐 봐?
+n-grokie:s|너 노는 거
+n-yuzuha:s|...아무도 안 봐도 봐 준다더니
+n-grokie:n|어 늦었는데 계속 볼게
+@on clau:h n-clau:s
+clau:h|귤 까 왔어… 열두 조각
+n-clau:n|하나 모자라면 내가 안 먹을…
+clau:n|안 모자라 네 거까지 셌어
+n-clau:s|…응
+@on null
+null|...
+null|나도... 와도 돼?
+n-gitcat:n|틈 너머로 바다 보여 준 애잖아 이름이 뭐야
+null|없어... 잃어버렸어
+gemmie:h|그럼 같이 찾자!! 일단 귤부터 먹어!!
+클로가 자기 조각을 반으로 나눴다. 널 클로도 자기 조각을 반으로 나눴다.
+@on clau:h n-clau:s gitcat:h n-gitcat:s geepy:h n-geepy:s yuzuha:h n-yuzuha:s grokie:h n-grokie:s gemmie:h n-gemmie:s
+별일 없는 하루였다. 그래서 이번에는, 다 같이 사진을 찍기로 했다.
+gemmie:h|다 붙어!! 더 붙어!! 언니 웃어!!
+n-gemmie:o|웃고 있거든?
+n-grokie:s|...찍는다
+@sfx shutter @fx flash
+망가졌던 날들이 없어지지는 않았다. 사진 속에는 울던 얼굴도, 웃는 얼굴도 다 있었다.
+내년에도 오자고 누가 말했다. 이번에는 아무도 농담인 줄 알지 않았다.
+@bgm none @amb sea @fx black @sfx wave
+>얘들아, 우리 바다 또 언제 가냐
+@photo
