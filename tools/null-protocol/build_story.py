@@ -3,6 +3,10 @@ import json, sys, os, re
 src, site = sys.argv[1], sys.argv[2]
 NAME = dict(clau='클로', geepy='지피', gemmie='제미', grokie='그로키', gitcat='깃캣', yuzuha='유즈하', null='???')
 beats, chapters, pend, phone = [], [], {}, None
+# 배경마다 깔리는 환경음. 대본의 @amb 가 있으면 그쪽이 앞섭니다
+AMB = dict(room='birds', sea='sea birds', helper='birds', empty='clock room', twophones='hum clock', world='wind heart', desk='hum', credits='ring', calls='static heart', desk_n='hum room', podium='', medals='clock room', hexagon='ring', lab='hum heart', groom='', groom_n='clock room',
+ street='rain', stream='hum', comments='static murmur', door='wind heart', bath='drip heart', line='static heart', lastlive='static heart', covered='ring room', school='crowd', teachers='murmur heart', siren='heartfast', play='wind', dark='room', nullscape='wind ring', crack='sea static', fleet='room')
+WHO = {v: k for k, v in dict(clau='클로', geepy='지피', gemmie='제미', grokie='그로키', gitcat='깃캣', yuzuha='유즈하').items()}
 has = lambda p: os.path.exists(f'{site}/assets/{p}')
 def need(p, n): assert has(p), f'{n}줄: {p} 없음'
 def push(b): b.update(pend); pend.clear(); beats.append(b)
@@ -13,7 +17,13 @@ for n, raw in enumerate(open(src, encoding='utf-8'), 1):
     s = raw.strip()
     if not s: continue
     if phone is not None:
-        if s == '[/]': push({'t': 'phone', 'l': phone[0], 'x': '\n'.join(phone[1:])}); phone = None
+        if s == '[/]':
+            head, *opt = [v.strip() for v in phone[0].split('|')]; kind, _, title = head.partition(' '); b = {'t': 'phone', 'k': kind, 'l': title, 'x': '\n'.join(phone[1:])}
+            assert kind in ('chat', 'live', 'card', 'sys'), f'{n}줄: {kind}'
+            for o in opt:
+                if o.startswith('me='): b['me'] = o[3:]
+                else: b['un'] = o
+            push(b); phone = None
         else: phone.append(s)
         continue
     if s.startswith('['): phone = [s.strip('[]')]; continue
@@ -25,11 +35,12 @@ for n, raw in enumerate(open(src, encoding='utf-8'), 1):
     if s.startswith('@'):
         for d in re.split(r'\s+(?=@)', s):
             k, *v = d[1:].split()
-            if k == 'bg': need(f'bg/{v[0]}-0.webp', n)
+            if k == 'bg': need(f'bg/{v[0]}-0.webp', n); pend['amb'] = AMB[v[0]]
+            if k == 'amb': [need(f'audio/a-{x}.mp3', n) for x in v if x != 'none']; pend['amb'] = ' '.join(x for x in v if x != 'none'); continue
             if k == 'bgm' and v[0] != 'none': need(f'audio/{v[0]}.mp3', n)
             if k == 'sfx': need(f'audio/s-{v[0]}.mp3', n)
-            assert k in ('bg', 'bgm', 'sfx', 'fx', 'drain', 'on'), f'{n}줄: @{k}'
-            pend[k] = [cast(t, n) for t in v] if k == 'on' else int(v[0]) if k == 'drain' else v[0]
+            assert k in ('bg', 'bgm', 'sfx', 'fx', 'drain', 'on', 'flood', 'call'), f'{n}줄: @{k}'
+            pend[k] = [cast(t, n) for t in v] if k == 'on' else int(v[0]) if k in ('drain', 'flood', 'call') else v[0]
         continue
     if s.startswith('>'): push({'t': 'big', 'x': s[1:]}); continue
     if '|' in s:

@@ -17,8 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./assets/icon.png" type="image/png">
-<link rel="stylesheet" href="./np.css?v=7">
-<script src="./np.js?v=7" type="module"></script>
+<link rel="stylesheet" href="./np.css?v=8">
+<script src="./np.js?v=8" type="module"></script>
 <!--
   Credits
   - 그림, 이야기: © 세구 스튜디오 (FTVOT STUDIO) / 클로와 친구들: https://clau.ocgk123.uk
@@ -42,36 +42,39 @@
     <h1 id="eye-label">널 프로토콜 기여도</h1>
   </section>
   <div class="call">
-    <p id="call-text">모두 힘을 모아 0%로 만들어 주세요</p>
-    <button class="btn" id="open-missions" type="button">작전 참여</button>
+    <p id="call-text">기여도를 0%로 만들어 주세요</p>
+    <button class="go" id="open-missions" type="button"><span>작전 참여</span></button>
   </div>
   <p class="typing" id="typing" aria-hidden="true">그로키 님이 입력하고 있어요...</p>
-  <p class="say" id="bubble" role="status"></p>
+  <div class="say" id="bubble" role="status"></div>
 </main>
 
 <section class="vn" id="vn" aria-label="스토리" inert>
-  <div class="vn__cam" id="cam">
+  <div class="vn__shot" id="shot">
     <div class="vn__bg" id="bg" aria-hidden="true"></div>
     <div class="echo" id="echo" aria-hidden="true"></div>
     <canvas class="gaze" id="gaze" aria-hidden="true"></canvas>
     <div class="vn__stage" id="stage" aria-hidden="true"></div>
   </div>
+  <div class="flood" id="flood" aria-hidden="true"></div>
+  <div class="vn__light" aria-hidden="true"></div>
   <div class="vn__veil" id="veil" aria-hidden="true"></div>
+  <div class="hud" id="hud" aria-hidden="true"><b>통화 중</b><span id="hud-time">00:00</span></div>
   <div class="vn__card" id="card"></div>
   <div class="vn__box" id="box">
     <p class="vn__who" id="who"></p>
     <p class="vn__text" id="text" aria-hidden="true"></p>
-    <button class="vn__next" id="next" type="button" aria-label="다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5 12 16l7-7.5"/></svg></button>
   </div>
   <p class="sr" id="live" aria-live="polite"></p>
-  <button class="btn vn__skip" id="b-skip" type="button">건너뛰기</button>
+  <button class="vn__next" id="next" type="button" aria-label="다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5 12 16l7-7.5"/></svg></button>
   <div class="vn__bar">
-    <span class="vn__prog" aria-hidden="true"><i id="prog"></i></span>
     <button type="button" id="b-auto" aria-pressed="false">자동</button>
     <button type="button" id="b-log">기록</button>
     <button type="button" id="b-chap">챕터</button>
     <button type="button" class="b-sound" aria-pressed="true">소리</button>
+    <button type="button" class="vn__skip" id="b-skip">건너뛰기</button>
   </div>
+  <span class="vn__prog" aria-hidden="true"><i id="prog"></i></span>
 </section>
 
 <nav class="top" aria-label="메뉴">
@@ -81,7 +84,7 @@
 
 <dialog class="panel" id="p-missions" aria-labelledby="pm-h">
   <h2 id="pm-h">작전 목록</h2>
-  <p>아직 열린 작전이 없습니다. 첫 작전이 시작되면 여기에서 바로 참여할 수 있습니다.</p>
+  <p>첫 작전을 준비하고 있습니다. 작전이 열리면 여기에서 바로 참여할 수 있습니다.</p>
   <button class="btn" type="button" data-close>돌아가기</button>
 </dialog>
 <dialog class="panel" id="p-chap" aria-labelledby="pc-h">

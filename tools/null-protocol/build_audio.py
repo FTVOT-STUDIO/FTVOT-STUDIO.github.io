@@ -71,3 +71,39 @@ S = {
  'whisper': noise(2.6, 1800, 6500)*(np.abs(np.sin(2*np.pi*2.7*T(2.6))*np.sin(2*np.pi*4.3*T(2.6))))*np.sin(np.pi*T(2.6)/2.6), 'rise': noise(2.6, 60, 3000)*(T(2.6)/2.6)**3+np.sin(2*np.pi*np.cumsum(50*(6**(T(2.6)/2.6)))/SR)*(T(2.6)/2.6)**2*.7, 'step': at(1.5, *[(i*.5, sweep(100, 55, .15, .04)+noise(.15, 200, 1500)*np.exp(-T(.15)*60)*.25) for i in range(3)]),
  'button': sweep(430, 720, .09, .04), 'close': sweep(620, 360, .1, .045)}
 for k, x in S.items(): save('s-'+k, x, '64k', .45 if k in ('rain', 'wave', 'vib', 'hang', 'siren') else .7)
+# ── 환경음 ── 주파수 쪽에서 만든 소음은 처음과 끝이 이어지므로 그대로 돌려도 이음새가 없습니다
+def loop(L, *items):  # 끝을 넘어간 울림은 처음으로 돌려보냅니다
+    n = int(L*SR); o = np.zeros(n)
+    for s, x in items: i = int(s*SR) % n; idx = (i+np.arange(len(x))) % n; np.add.at(o, idx, x)
+    return o
+def swell(L, k, lo=.3, ph=0): t = T(L); return lo+(1-lo)*(.5+.5*np.sin(2*np.pi*k*t/L+ph))
+def talk(L, n, lo, hi):  # 알아들을 수 없는 웅성거림
+    o = np.zeros(int(L*SR))
+    for _ in range(n):
+        f = rng.uniform(lo, hi); d = rng.uniform(.09, .2); t = T(d); v = np.sign(np.sin(2*np.pi*f*t*(1+.06*np.sin(2*np.pi*5*t))))*np.sin(np.pi*t/d)
+        i = rng.integers(0, len(o)); idx = (i+np.arange(len(v))) % len(o); np.add.at(o, idx, v*rng.uniform(.2, 1))
+    return band(o, 260, 1500)
+beat = lambda g=1: at(.7, (0, sweep(68, 36, .3, .1)*g), (.29, sweep(60, 34, .3, .08)*.65*g))
+chirp = lambda f: np.concatenate([np.sin(2*np.pi*np.cumsum(f+500*np.sin(2*np.pi*22*T(.09)))/SR)*np.sin(np.pi*T(.09)/.09)*rng.uniform(.3, 1) for _ in range(int(rng.integers(2, 5)))])
+drop = lambda f: room(sweep(f, f*1.7, .07, .02), .7, .5, 1.4)
+A = {
+ 'heart': loop(8, *[(i*1.0, beat()) for i in range(8)]), 'heartfast': loop(7.2, *[(i*.6, beat(1+.15*(i % 3))) for i in range(12)]),
+ 'static': noise(9, 700, 9000)*swell(9, 5, .35)*.5+loop(9, *[(rng.uniform(0, 9), noise(.012, 900, 9000)*rng.uniform(.5, 2)) for _ in range(90)]),
+ 'hum': sum(a*np.sin(2*np.pi*f*T(8)) for f, a in ((120, 1), (240, .5), (360, .22), (600, .1)))*swell(8, 3, .8)+noise(8, 2000, 7000)*.05, 'room': noise(10, 25, 170)*swell(10, 2, .5),
+ 'ring': (np.sin(2*np.pi*4180*T(8))+.4*np.sin(2*np.pi*4193*T(8)))*swell(8, 1, .25)+noise(8, 30, 120)*.8, 'rain': noise(9, 900, 8000)*swell(9, 2, .75)+loop(9, *[(rng.uniform(0, 9), noise(.02, 1500, 7000)*np.exp(-T(.02)*200)*rng.uniform(.3, 1.4)) for _ in range(260)]),
+ 'sea': noise(12, 120, 2400)*swell(12, 2, .12)**1.5+noise(12, 1800, 7000)*.35*swell(12, 2, 0, -.8)**3, 'wind': noise(11, 160, 700)*swell(11, 2, .15)*swell(11, 5, .5, 1)+noise(11, 30, 140)*.4,
+ 'crowd': talk(10, 520, 150, 420)+noise(10, 200, 900)*.08, 'murmur': band(noise(9, 1200, 6500)*np.abs(np.sin(2*np.pi*3*T(9)/1.0))*np.abs(np.sin(2*np.pi*47*T(9)/9)), 900, 7000)*.8+talk(9, 160, 90, 170)*.03,
+ 'clock': loop(8, *[(i*1.0, noise(.018, 1500, 6000)*np.exp(-T(.018)*260)*(1 if i % 2 else .7)) for i in range(8)])+noise(8, 30, 160)*.06, 'drip': loop(9, (0.4, drop(780)), (3.1, drop(690)), (4.9, drop(840)), (7.6, drop(720)))+noise(9, 40, 260)*.05,
+ 'birds': loop(11, *[(rng.uniform(0, 11), chirp(rng.uniform(2600, 4200))*rng.uniform(.2, .8)) for _ in range(13)])+noise(11, 250, 1600)*.05,
+}
+for k, x in A.items(): save('a-'+k, x, '64k', .7)
+breath = lambda d, up: noise(d, 500 if up else 350, 3600 if up else 2300)*np.sin(np.pi*T(d)/d)**1.4*(1 if up else .8)
+S2 = {
+ 'send': at(.22, (0, sweep(520, 1180, .12, .05)), (.05, noise(.1, 2500, 8000)*np.exp(-T(.1)*30)*.25)), 'recv': at(.34, (0, bell(880, .22)), (.09, bell(1174, .24))), 'key': at(.05, (0, noise(.03, 1400, 7000)*np.exp(-T(.03)*150))),
+ 'erase': at(.7, *[(i*.055, noise(.022, 1000, 5000)*np.exp(-T(.022)*180)) for i in range(12)]), 'breath': at(3.2, *[(i*.52, breath(.26, i % 2 == 0)*(.7+.1*i % .4)) for i in range(6)]), 'slam': room(sweep(140, 40, .5, .1)+noise(.5, 60, 2600)*np.exp(-T(.5)*22), .5, .4, 1.4),
+ 'crumple': sum(at(.8, (rng.uniform(0, .7), noise(.05, 1200, 8000)*np.sin(np.pi*T(.05)/.05)*rng.uniform(.3, 1))) for _ in range(30)), 'shutter': at(.3, (0, noise(.03, 900, 8000)*np.exp(-T(.03)*140)), (.09, noise(.05, 600, 6000)*np.exp(-T(.05)*90)*.8)),
+ 'burst': noise(.7, 300, 9000)*np.exp(-T(.7)*4)*(np.sign(np.sin(2*np.pi*23*T(.7)))*.35+.65), 'swallow': room(np.flip(sweep(150, 34, 1.5, .5))*(T(1.5)/1.5)**2, .4, .2), 'whoosh': noise(.55, 300, 5000)*np.sin(np.pi*T(.55)/.55)**2,
+ 'shout': sum(talk(1.6, 60, a, a*1.7) for a in (170, 260, 380))*np.sin(np.pi*T(1.6)/1.6)**.7, 'ping': at(1.4, *[(rng.uniform(0, 1.2), sweep(900+rng.uniform(-60, 200), 1250, .09, .03)*rng.uniform(.3, 1)) for _ in range(26)]), 'dial': at(2.2, (0, (np.sin(2*np.pi*440*T(1))+np.sin(2*np.pi*480*T(1)))*np.minimum(1, np.minimum(T(1), 1-T(1))/.02))),
+ 'crack': room(at(.6, *[(d, noise(.06, 1800, 9500)*np.exp(-T(.06)*70)*g) for d, g in ((0, 1), (.07, .6), (.12, .8), (.21, .4), (.3, .3))]), .25, .2), 'chair': band(np.sign(np.sin(2*np.pi*np.cumsum(190+60*np.sin(2*np.pi*3*T(.5)))/SR)), 300, 2600)*np.sin(np.pi*T(.5)/.5)**.5+noise(.5, 300, 2000)*.4,
+}
+for k, x in S2.items(): save('s-'+k, x, '64k', .45 if k in ('breath', 'dial', 'shout', 'ping') else .7)

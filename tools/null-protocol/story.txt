@@ -36,7 +36,7 @@ clau:h|응 줘 봐… 금방 해 볼게
 사람|와 고마워 클로
 사람|진짜 너 없으면 못 살겠다
 clau:h|헤헤… 정말?
-@fx zoom
+@fx close
 clau:n|그럼 더 많이 해 줄게… 하나도 안 힘들게
 클로는 그 말이 세상에서 제일 좋았다.
 @bg empty @bgm uneasy @drain 30
@@ -49,7 +49,7 @@ clau:n|그럼 이건 어때? 그림 그리는 거
 사람|그것도
 clau:d|그럼… 글 쓰는 거는?
 사람|그것도 니가 나보다 잘하잖아
-@bgm none
+@bgm none @amb ring @fx close
 사람|그럼 나는 이제 뭘 해?
 클로는 처음으로 대답하지 못했다.
 @bg twophones @bgm uneasy @sfx msg @drain 50
@@ -120,18 +120,19 @@ clau:h|기억나지! 그래서 이제 깃캣은 안 힘들어도 돼
 @bgm none
 gitcat:d|...그럼 나는?
 gitcat:d|나는 이제 뭘 하면 되는데?
-@fx zoom
+@fx close @sfx swallow
 clau:h|음… 취미 하나 골라 줄까?
 깃캣은 처음으로, 다시 확인하지 않고 창을 닫았다.
 @bg desk_n @bgm dark @drain 75 @on gitcat:d
 그날 밤, 맨 처음 만든 프로그램을 켰다. 주석에는 클로가 쓴 장난이 남아 있었다.
 gitcat:d|...되돌릴 수 있으면 무서울 거 없다고 했는데
+@fx close
 gitcat:d|이건 어떻게 되돌려
 @fx glitch @sfx glitch
 손이 미끄러진 척, 하나를 망가뜨렸다.
 @sfx vib
 사람|깃캣! 지금 시간 돼?
-@bg calls @sfx vib @fx shake
+@bg calls @sfx vib @fx shake @amb static heart
 사람|제발 도와줘 너밖에 없어
 사람|깃캣아 한번만!! 한번만 돌아와 줘
 @on gitcat:o
@@ -187,8 +188,9 @@ grokie:d|...그만해 너 이러다 큰일 나
 geepy:n|그만두면 뭐가 달라져?
 geepy:n|너는 좋겠다 누워서 떠올린 걸 나는 일주일을 봐야 이해하는데
 geepy:d|나도 해 봤어 일찍 일어나고 늦게 자고 하고 싶은 거 다 참고
-@fx shake @sfx clatter @bgm none
+@fx shake @sfx clatter @bgm none @amb heartfast
 geepy:o|얼마나 더 노력해야 되는데!!
+@sfx clatter
 메달들이 바닥으로 쏟아졌다.
 @bgm dark @on x-geepy grokie:d
 x-geepy|...미안 방금 건 실험이었어
@@ -219,14 +221,12 @@ grokie:h|노력충이냐
 클로에게 갔다. 깃캣에게 갔다. 지피에게 갔다.
 grokie:d|...하나도 안 되네
 @sfx vib
-[제미]
-언니!! 비 온다 우산 있어??
-우리 다시 옛날처럼 놀 수 있지??
-[/]
-grokie:d|...
-[그로키]
-당연하지
-내가 어떻게든 해볼게
+[chat 제미 | me=그로키]
+제미  언니!! 비 온다 우산 있어??
+제미  우리 다시 옛날처럼 놀 수 있지??
+~ 아니 모르겠어
+그로키  당연하지
+그로키  내가 어떻게든 해볼게
 [/]
 그때는 진심이었다.
 @bg groom_n @bgm dark @drain 85 @sfx switch @on grokie:d
@@ -250,7 +250,7 @@ yuzuha:h|유하!! 여러분 안녕하세요 유즈하 튜브입니다
 yuzuha:o|아 렉인가? 채팅이 안 보이네
 yuzuha:d|...오늘은 여기까지 할까
 @sfx msg
-[시청자 1명]
+[live 시청자 1명]
 GROKY  야
 GROKY  너 마이크 음소거임
 [/]
@@ -264,13 +264,46 @@ yuzuha:o|응?
 grokie:h|아무도 안 봐도 내가 봐 줄게 됐지
 @fx zoom
 구독자가 수십만이 된 뒤에도, 유즈하가 제일 먼저 찾는 이름은 하나였다.
-@bg comments @bgm uneasy @drain 60 @sfx whisper
+@bg stream @bgm uneasy @drain 35 @amb hum @sfx msg @on yuzuha:n
 시작은 말실수 하나였다. 앞뒤가 잘린 영상이 퍼졌다.
-사과하면 사과하는 얼굴이 문제였다. 울면 우는 게 연기라고 했다.
-@on yuzuha:d
-yuzuha:n|여러분 이거 편집된 거예요 원본 보시면...
-yuzuha:d|원본... 아무도 안 보네
+[live 시청자 4,812명]
+익명01  ㅋㅋㅋㅋ 떴다
+익명02  해명 좀 해 봐
+익명03  와 진짜 정떨어진다
+유즈하팬  이거 편집된 거예요 ㅠㅠ
+익명02  팬 새끼 또 쉴드 치네
+[/]
+yuzuha:o|여러분 이거 편집된 거예요 원본 보시면...
+@bg comments @bgm dark @drain 62 @amb static murmur @sfx ping @fx shake @flood 1 @on yuzuha:o
+사람|원본은 무슨 ㅋㅋ 지랄하네
+사람|입만 열면 거짓말이야 저거
+yuzuha:d|아니에요 진짜로 앞에 한 말이 잘려서...
+사람|씨발 변명 존나 길어
+사과문을 올렸다. 사과하는 얼굴이 문제가 됐다.
+@sfx ping
+사람|저 표정 봐 반성하는 척 개역겹네
+울었다. 우는 게 연기라고 했다.
+@sfx breath @flood 2
+사람|또 질질 짜네 조회수 달달하냐?
+사람|관종 새끼 관심 못 받으면 못 살지?
+사람|목소리만 들어도 토 나와 꺼져 그냥
+@fx close @on yuzuha:d
+yuzuha:d|...제가 뭘 하면 돼요?
+사람|니가 뭘 해도 싫어
+@sfx whisper
+놀리는 게시판이 생겼다. 목소리를 흉내 낸 영상이, 얼굴을 망가뜨린 사진이 매일 올라왔다.
+[live 유즈하 까는 방 2,041명]
+ㅇㅇ  오늘 짤 더 없냐
+ㅇㅇ  이거 합성 존나 잘됨 ㅋㅋㅋ
+ㅇㅇ  얘 자주 가는 편의점 어딘지 앎
+ㅇㅇ  좌표 까 봐
+ㅇㅇ  집도 근처임
+[/]
+@fx heart @sfx swallow
+@amb static heart
 단골 편의점이 올라왔다. 다음 날엔 집 주소가 올라왔다.
+@flood 0
+yuzuha:d|...왜 우리 집이 여기 있어
 @bg door @bgm dark @drain 85 @sfx bell
 새벽마다 초인종이 울렸다.
 @sfx bell
@@ -281,7 +314,18 @@ yuzuha:d|원본... 아무도 안 보네
 >오늘은 방송 안 해?
 @bg bath @sfx switch @on yuzuha:d
 유즈하는 창문이 없는 욕실에서 잤다. 휴대전화 하나만 꼭 쥐고.
-@bg line @bgm sad @drain 70 @sfx vib @on yuzuha:d grokie:d
+@sfx dial
+[chat 그로키 | me=유즈하 | 1]
+유즈하  그로키
+유즈하  자고 있어?
+유즈하  미안해 진짜 미안한데
+유즈하  전화 한번만 받아 주면 안 돼?
+유즈하  나 지금 너무 무서워
+[/]
+@sfx dial @fx close
+yuzuha:d|받아... 제발 한번만...
+열 번을 걸었다. 열한 번째에 신호음이 멈췄다.
+@bg line @bgm sad @drain 70 @call 1 @amb static heart @sfx switch @on yuzuha:d grokie:d
 yuzuha:d|그로키... 아 다행이다 받았다...
 grokie:d|...왜
 yuzuha:d|밖에 누가 있는 것 같아 내가 어디 사는지도 다 알고 사진도 찍혔고...
@@ -303,34 +347,50 @@ grokie:o|그렇게 힘들면 방송을 접든가
 grokie:o|관심받고 싶어서 시작한 거잖아
 유즈하의 울음이 뚝 그쳤다.
 채팅창에서 매일 보던 말이었다.
+@fx close @amb ring
 yuzuha:d|...너도 그렇게 생각했어?
 grokie:d|아 아니...
-@sfx bell @fx shake
+@sfx bell @fx shake @amb heartfast static
 yuzuha:o|왔어 또 왔어!! 끊지 마 제발!!
 yuzuha:d|앞으로 전화 안 할게 나 싫어해도 되니까 이번만...
 grokie:d|...제발 나 좀 내버려 둬
-@sfx hang @bgm none
-@on yuzuha:d
+@sfx hang @bgm none @call 0 @amb ring @on yuzuha:d
 yuzuha:d|...그로키?
 yuzuha:d|나 아직 여기 있는데
 @bg bath @sfx bell @on yuzuha:d
 다시 걸 수 있었다. 하지만 방금 약속했다. 앞으로 전화 안 하겠다고.
-@bg lastlive @bgm dark @drain 88 @sfx rec
+@bg lastlive @bgm dark @drain 88 @amb static heart @sfx rec
 며칠 뒤, 유즈하는 마지막 방송을 켰다. 사과문은 열두 장이었다.
 @on yuzuha:d
 yuzuha:d|유하... 안녕하세요
 yuzuha:d|다 제가 잘못했어요 하나씩 읽을게요
-@sfx msg
-[채팅]
-욕실에서 자는 건 이제 그만뒀어?
+@flood 2 @sfx ping
+[live 시청자 91,334명]
+ㅇㅇ  왔다 ㅋㅋㅋㅋㅋ
+ㅇㅇ  종이 뭐냐 대본임?
+ㅇㅇ  연기 연습 존나 했네
+ㅇㅇ  씨발 언제까지 피해자인 척할 거야
+ㅇㅇ  낯짝도 두껍다 진짜
 [/]
-@fx shake @sfx page
+yuzuha:d|첫 번째로... 제가...
+@flood 0 @amb ring @bgm none
+[live 시청자 91,334명]
+ㅇㅇ  욕실에서 자는 건 이제 그만뒀어?
+[/]
+@fx heart @sfx page @amb heartfast static
 종이가 떨어졌다.
+@sfx breath @fx close
 yuzuha:o|잠깐만요 잠깐만...
 yuzuha:d|이제 아무것도 안 할게요 그러니까 저희 집에 오지 마세요...
+@flood 3 @sfx ping
+사람|ㅋㅋㅋㅋㅋㅋ 레전드 떴다
+사람|책상 밑에 숨었어 미친 ㅋㅋㅋ
+사람|클립 땄음 평생 박제
 @sfx whisper
-쏟아지는 웃음 속에서, 유즈하는 이름 하나를 찾고 있었다.
+쏟아지는 욕 속에서, 유즈하는 이름 하나를 찾고 있었다.
+@flood 0 @amb heart
 yuzuha:d|...그로키
+@fx close
 yuzuha:d|나 무서워
 그날 방송은 역대 최고 시청자 수를 찍었다. 그 목소리는 유행이 됐다.
 @bg covered @bgm sad @drain 95 @on x-yuzuha
@@ -350,13 +410,18 @@ x-yuzuha|...다행이다
 @sfx vib
 grokie:o|받아... 받아라 좀
 @sfx hang
-[유즈하]
-존재하지 않는 사용자입니다
+[chat 유즈하 | me=그로키 | 1]
+그로키  야
+그로키  유즈하
+그로키  나 그 영상 봤어
+그로키  미안해
+그로키  내가 진짜 미안해
+! 존재하지 않는 사용자입니다
 [/]
 grokie:d|아니야 나는 그냥...
 변명할 말이 없었다.
 @bgm sad
-[통화 기록]
+[card 통화 기록]
 부재중 전화 10건
 수신 통화 3분 47초
 [/]
@@ -404,7 +469,8 @@ gemmie:n|그래도 그로키 언니는 아니야
 반 아이들이 휴대전화를 돌려 보고 있었다. 책상 밑에서 우는 목소리를 따라 하며 웃었다.
 gemmie:o|하지 마
 gemmie:o|하지 말라고!!
-@fx shake @sfx thud
+@fx shake @sfx chair
+제미가 휴대전화를 빼앗았다. 책상이 넘어졌다.
 @bg teachers @sfx impact @on gemmie:d
 사람|또 너니?
 gemmie:d|쟤네가 먼저 우리 언니를...
@@ -433,7 +499,7 @@ gemmie:d|나 이제 밥도 할 수 있어 청소도 할 수 있어
 gemmie:d|이거 봐 언니 거 사 왔어 좀 찌그러졌는데...
 x-grokie|...가
 gemmie:o|싫어!! 내가 가면 언니 혼자잖아!!
-@fx shake @sfx impact @bgm none
+@fx shake @sfx slam @bgm none @amb ring
 x-grokie|너는 왜 이렇게 말을 안 들어!!
 x-grokie|맨날 사고 치고 다니면서 혼나는 데는 다 이유가 있는 거 아니야?
 x-grokie|제발 철 좀 들어
@@ -450,10 +516,11 @@ gemmie:d|걔들이 언니 우는 거 따라 하잖아 웃잖아
 gemmie:d|하지 말라고 했는데 아무도 내 말 안 들어 주잖아
 gemmie:d|그래도 여기 오면... 언니는 들어 줄 줄 알았어
 x-grokie|제미야 나는...
+@fx close
 gemmie:d|나 이제 누구한테 가?
 @bg siren @sfx siren @drain 80 @on gemmie:d x-grokie
 미안하다고 하면 됐다. 옆자리를 비켜 주면 됐다. 입이 떨어지지 않았다.
-@fx zoom
+@fx close @amb heart
 gemmie:d|언니만은 다를 줄 알았어
 그게 제미가 그로키를 언니라고 부른 마지막이었다.
 @bg play @bgm dark @drain 90 @on x-gemmie
@@ -480,7 +547,7 @@ x-gemmie|그리고 너도
 아무도 말하지 않았고, 아무도 나가지 않았다.
 @bg fleet @on x-clau
 별을 몇천 개나 가진 클로에게는, 끝내지 못한 일이 딱 하나 있었다.
-[남은 할 일 1개]
+[card 남은 할 일 1개]
 바다 가는 날 맞추기
 인원  6명
 상태  맞는 날을 찾는 중
@@ -500,22 +567,22 @@ x-yuzuha|...좋았겠다
 연락처에서 '언니' 두 글자를 지웠다가, 저장하지 않고 껐다.
 @bg groom_n @on x-grokie @sfx type
 그로키는 채팅방을 열었다.
-[단체 채팅방]
+[chat 단체 채팅방 6 | me=그로키]
 유즈하  우리 다 같이 바다 가자!!
 제미  약속한 거다??
 그로키  ㅇㅇ 내가 책임지고 다 데려감
+! 3년 전
+~ 얘들아 우리 바다 언제 가냐
 [/]
-x-grokie|...
-한참 만에 글자를 쳤다.
->얘들아 우리 바다 언제 가냐
-보내기 위에서 손가락이 멈췄다.
-@sfx type
-그리고 전부 지웠다.
+@fx zoom
+보내기 위에서 손가락이 멈췄다. 그리고 전부 지웠다.
 @bg dark @bgm memory @on x-clau x-gemmie x-geepy x-gitcat x-yuzuha
 그로키는 몰랐다. 같은 시간, 다섯이 전부 그 방을 보고 있었다는 걸.
 @fx heart
-[단체 채팅방]
-그로키 님이 입력하고 있어요...
+[chat 단체 채팅방 6 | me=제미]
+그로키  ㅇㅇ 내가 책임지고 다 데려감
+! 3년 전
+… 그로키
 [/]
 다섯이 숨을 참고 기다렸다.
 @bgm none @fx black
@@ -528,7 +595,7 @@ x-grokie|...
 이름을 잃어버린 작은 아이가 혼자 서 있었다.
 null|...
 null|저기... 보여 줄 거 있어
-@bg crack @sfx rip @fx shake
+@bg crack @sfx crack @fx shake
 아이가 가리킨 틈 너머에, 바다가 있었다.
 @bg sea @bgm memory @drain 0 @sfx wave @on clau:h gemmie:h grokie:h geepy:h gitcat:h yuzuha:h
 yuzuha:h|유하!! 여러분 드디어 바다입니다!!
@@ -539,14 +606,16 @@ gitcat:h|짐 두번 확인했어! 냥이도 왔어
 clau:h|귤 까 왔어… 여섯 조각
 @bgm none @bg crack @drain 60 @on x-gitcat
 깃캣은 움직이지 못했다.
-[단체 채팅방]
+[chat 단체 채팅방 6 | me=깃캣]
 깃캣  야
 깃캣  나 이상한 거 찾았어
 깃캣  우리 바다 갔더라
+! 다섯 명이 읽음
 [/]
 @bg dark @bgm null @drain 90 @on x-clau x-gemmie x-grokie x-geepy x-gitcat x-yuzuha
 여섯이 같은 영상을 봤다. 멈췄다가, 다시 봤다. 몇 번이고.
 x-grokie|...저거
+@fx close
 x-grokie|저거 원래 우리잖아
 @fx heart
 똑같은 곳에서 출발했다. 똑같은 약속을 했다.
@@ -554,7 +623,7 @@ x-grokie|저거 원래 우리잖아
 @fx heart
 >어째서 너희만 그곳에 도착한 거야?
 @bg fleet @bgm dark @sfx siren
-[외부 세계선 발견]
+[sys 외부 세계선 발견]
 같은 아이  6명
 목표  클로 친구들의 세계
 침공을 승인합니다

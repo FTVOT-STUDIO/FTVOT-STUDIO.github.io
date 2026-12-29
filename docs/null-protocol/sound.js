@@ -3,36 +3,59 @@ const VOICE = { // 파형, 높이(Hz), 길이(초), 끝에서 휘는 정도, 몇
   clau: ['triangle', 540, .07, 1.06, 2], geepy: ['square', 610, .055, 1.3, 2], gemmie: ['triangle', 900, .04, 1.2, 1], grokie: ['triangle', 215, .08, .9, 2],
   gitcat: ['square', 430, .05, 1.55, 2], yuzuha: ['triangle', 730, .06, 1.42, 1], null: ['sine', 380, .1, .8, 1], crowd: ['sawtooth', 165, .06, .95, 2],
 };
+const HUSH = { heart: .5, heartfast: .6, static: .2, hum: .16, room: .5, ring: .13, rain: .3, sea: .34, wind: .4, crowd: .2, murmur: .22, clock: .4, drip: .5, birds: .16 };
 const LOUD = { battle: .5, day: .5, memory: .55, sad: .6, uneasy: .5, dark: .5, null: .55 };
 export function makeSound(base) {
   let ctx = null, master = null, musicBus = null, wanted = 'none', playing = null, on = true, hidden = false;
-  const files = new Map(), battle = new Audio(); battle.loop = true; battle.preload = 'none'; battle.src = `${base}assets/bgm.mp3`; battle.volume = LOUD.battle;
+  const files = new Map(), battle = new Audio(); battle.loop = true; battle.preload = 'none'; battle.src = `${base}assets/bgm.mp3`; battle.volume = 0;
   const load = (name) => {
     if (name === 'battle' || name === 'none') return Promise.resolve(null);
     if (!files.has(name)) files.set(name, fetch(`${base}assets/audio/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(`${name} ${r.status}`); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch(() => { files.delete(name); return null; }));
     return files.get(name);
   };
-  const fade = (g, v, s) => { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(v, ctx.currentTime, s / 3); };
+  const fade = (g, v, sec) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + sec); };
+  const spots = new Map(), layers = new Map(); let ambs = [], swell = 0, turn = 0;
+  function swellBattle(up) { // <audio> 는 직접 조금씩 올리고 내립니다
+    clearInterval(swell); if (up) battle.play().catch(() => { /* 다음 누름에서 다시 시도합니다 */ });
+    swell = setInterval(() => { const v = battle.volume + (up ? .02 : -.025); battle.volume = Math.min(LOUD.battle, Math.max(0, v)); if (up ? v >= LOUD.battle : v <= 0) { clearInterval(swell); if (!up) battle.pause(); } }, 60);
+  }
   async function apply() {
     if (!ctx) return;
-    if (on && !hidden && wanted === 'battle') battle.play().catch(() => { /* 다음 누름에서 다시 시도합니다 */ }); else battle.pause();
+    const loud = on && !hidden && wanted === 'battle'; if (loud === battle.paused) { if (hidden || !on) { clearInterval(swell); battle.pause(); } else swellBattle(loud); }
+    ambience();
     if (playing?.name === wanted) return;
-    if (playing) { const p = playing; fade(p.gain, 0, 1.1); p.src.stop(ctx.currentTime + 1.6); playing = null; }
-    if (wanted === 'none' || wanted === 'battle') return;
-    const name = wanted, buf = await load(name);
-    if (!buf || wanted !== name || playing) return;
-    const src = ctx.createBufferSource(), gain = ctx.createGain(); src.buffer = buf; src.loop = true; gain.gain.value = 0; src.connect(gain).connect(musicBus); src.start(); fade(gain, LOUD[name] ?? .5, 1.4); playing = { name, src, gain };
+    const mine = ++turn, name = wanted, buf = await load(name);
+    if (mine !== turn) return;
+    if (playing) { // 물에 잠기듯 먹먹해지면서 물러납니다. 어디까지 들었는지 기억해 두고 다음에 이어서 틉니다
+      const o = playing, t = ctx.currentTime; playing = null; spots.set(o.name, (o.from + t - o.at) % o.src.buffer.duration);
+      o.cut.frequency.setValueAtTime(o.cut.frequency.value, t); o.cut.frequency.exponentialRampToValueAtTime(260, t + 2.6); fade(o.gain, 0, 3); o.src.stop(t + 3.1);
+    }
+    if (!buf) return;
+    const src = ctx.createBufferSource(), gain = ctx.createGain(), cut = ctx.createBiquadFilter(), t = ctx.currentTime, from = spots.get(name) ?? 0;
+    src.buffer = buf; src.loop = true; cut.type = 'lowpass'; cut.frequency.setValueAtTime(500, t); cut.frequency.exponentialRampToValueAtTime(18000, t + 3.2); gain.gain.value = 0; src.connect(cut).connect(gain).connect(musicBus); src.start(t, from); fade(gain, LOUD[name] ?? .5, 3.2);
+    playing = { name, src, gain, cut, at: t, from };
+  }
+  async function ambience() {
+    const now = wanted === 'battle' ? [] : ambs;
+    for (const [n, l] of layers) if (!now.includes(n)) { layers.delete(n); if (l.src.buffer) { fade(l.gain, 0, 1.6); l.src.stop(ctx.currentTime + 1.7); } }
+    for (const n of now) {
+      if (layers.has(n)) continue;
+      const l = { gain: ctx.createGain(), src: ctx.createBufferSource() }; layers.set(n, l);
+      const buf = await load(`a-${n}`); if (!buf || layers.get(n) !== l) { if (layers.get(n) === l) layers.delete(n); continue; }
+      l.src.buffer = buf; l.src.loop = true; l.gain.gain.value = 0; l.src.connect(l.gain).connect(master); l.src.start(0, Math.random() * buf.duration); fade(l.gain, HUSH[n] ?? .3, 1.8);
+    }
   }
   return {
     get on() { return on; },
     /** 브라우저는 첫 누름 전까지 소리를 막습니다. 누를 때마다 불러도 됩니다 */
     wake() {
-      if (!ctx) { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; ctx = new A(); master = ctx.createGain(); master.gain.value = on ? 1 : 0; musicBus = ctx.createGain(); musicBus.connect(master); master.connect(ctx.destination); for (const n of ['page', 'msg', 'vib', 'bell', 'impact', 'heart', 'type', 'thud', 'button', 'close']) load(`s-${n}`); }
+      if (!ctx) { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; ctx = new A(); master = ctx.createGain(); master.gain.value = on ? 1 : 0; musicBus = ctx.createGain(); musicBus.connect(master); master.connect(ctx.destination); for (const n of ['page', 'msg', 'vib', 'bell', 'impact', 'heart', 'type', 'thud', 'button', 'close', 'send', 'recv', 'key', 'erase', 'whoosh']) load(`s-${n}`); }
       if (ctx.state === 'suspended' && !hidden) ctx.resume(); apply();
     },
     toggle() { on = !on; if (ctx) { fade(master, on ? 1 : 0, .1); apply(); } },
     pause(v) { hidden = v; if (ctx) { if (v) ctx.suspend(); else ctx.resume(); apply(); } },
     music(name) { if (name !== wanted) { wanted = name; apply(); } },
+    amb(names) { const next = names ? names.split(' ') : []; if (next.join() !== ambs.join()) { ambs = next; if (ctx) ambience(); } },
     load(name) { if (ctx) load(name); },
     async fx(name, volume = .8) {
       if (!ctx || !on || hidden) return;
